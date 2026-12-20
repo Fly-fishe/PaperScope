@@ -1,0 +1,65 @@
+{
+  "mode": "curated_comparison_examples",
+  "comparisons": [
+    {
+      "id": "dpr-vs-colbertv2",
+      "question": "How do these passage retrievers represent and match text?",
+      "relation": "Different retrieval designs",
+      "rationale": "DPR uses a dual encoder to produce dense representations. ColBERTv2 preserves late interaction and uses compression. The passages describe design choices, not contradictory claims about a common benchmark.",
+      "evidence": [
+        {
+          "doc_id": "dpr",
+          "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "file": "dpr.pdf",
+          "pdf_page": 1,
+          "pdf_sha256": "2abfc7991519be2b8ce30215905516fdb593218b7bf59e50ece0d8a088a7c4d5",
+          "url": "https://aclanthology.org/2020.emnlp-main.550.pdf#page=1",
+          "offset_in_normalized_page": 835,
+          "excerpt": "embeddings are learned from a small number of questions and passages by a simple dualencoder framework.",
+          "verified_against_pdf": true
+        },
+        {
+          "doc_id": "colbertv2",
+          "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+          "file": "colbertv2.pdf",
+          "pdf_page": 1,
+          "pdf_sha256": "62d6558f515ef6a62dfb3047f8d79262613c7f13503cdf74d048804e17a6de93",
+          "url": "https://aclanthology.org/2022.naacl-main.272.pdf#page=1",
+          "offset_in_normalized_page": 707,
+          "excerpt": "late interaction models produce multi-vector representations at the granularity of each token",
+          "verified_against_pdf": true
+        }
+      ]
+    },
+    {
+      "id": "dpr-vs-flare",
+      "question": "Which stage of the question-answering workflow does the method address?",
+      "relation": "Different workflow stages",
+      "rationale": "DPR studies selecting candidate passages for open-domain question answering. FLARE studies when to retrieve additional information during generation. Neither excerpt makes a claim about the superiority of its method over the other.",
+      "evidence": [
+        {
+          "doc_id": "dpr",
+          "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "file": "dpr.pdf",
+          "pdf_page": 1,
+          "pdf_sha256": "2abfc7991519be2b8ce30215905516fdb593218b7bf59e50ece0d8a088a7c4d5",
+          "url": "https://aclanthology.org/2020.emnlp-main.550.pdf#page=1",
+          "offset_in_normalized_page": 532,
+          "excerpt": "Open-domain question answering relies on efficient passage retrieval to select candidate contexts",
+          "verified_against_pdf": true
+        },
+        {
+          "doc_id": "flare",
+          "title": "Active Retrieval Augmented Generation",
+          "file": "flare.pdf",
+          "pdf_page": 1,
+          "pdf_sha256": "5536c9136a510c9430a02a3424963ef7e3c2338e8e421ff51c98e7db3480d34c",
+          "url": "https://aclanthology.org/2023.emnlp-main.495.pdf#page=1",
+          "offset_in_normalized_page": 1157,
+          "excerpt": "actively decide when and what to retrieve across the course of the generation.",
+          "verified_against_pdf": true
+        }
+      ]
+    }
+  ]
+}

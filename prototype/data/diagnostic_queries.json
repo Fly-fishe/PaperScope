@@ -1,0 +1,5 @@
+[
+  {"kind": "paraphrase", "question": "How do separate encoders represent a search question and a candidate passage?", "relevant_paper": "dpr"},
+  {"kind": "paraphrase", "question": "Which method uses its predicted next sentence to decide whether to look up new evidence?", "relevant_paper": "flare"},
+  {"kind": "unsupported_premise", "question": "Does ColBERTv2 replace learned indexes with a binary search tree?", "relevant_paper": null}
+]

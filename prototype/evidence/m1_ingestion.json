@@ -1,0 +1,33 @@
+{
+  "documents": [
+    {
+      "id": "colbertv2",
+      "file": "colbertv2.pdf",
+      "pages": 20,
+      "text_pages": 20,
+      "passages": 160,
+      "status": "indexed",
+      "sha256": "62d6558f515ef6a62dfb3047f8d79262613c7f13503cdf74d048804e17a6de93"
+    },
+    {
+      "id": "dpr",
+      "file": "dpr.pdf",
+      "pages": 13,
+      "text_pages": 13,
+      "passages": 109,
+      "status": "indexed",
+      "sha256": "2abfc7991519be2b8ce30215905516fdb593218b7bf59e50ece0d8a088a7c4d5"
+    },
+    {
+      "id": "flare",
+      "file": "flare.pdf",
+      "pages": 24,
+      "text_pages": 24,
+      "passages": 180,
+      "status": "indexed",
+      "sha256": "5536c9136a510c9430a02a3424963ef7e3c2338e8e421ff51c98e7db3480d34c"
+    }
+  ],
+  "pages": 57,
+  "passages": 449
+}

@@ -1,0 +1,13 @@
+{
+  "description": "Paper-level stance labels toward four claims, written by the developer from the papers' main findings before running the classifier. They need a second annotator before they are used as a final benchmark. Labels: support, partial_support, neutral, conditional_refute, refute.",
+  "claims": [
+    {"id": "A", "claim": "Dense retrievers outperform BM25 for passage retrieval.", "level": "mild",
+     "labels": {"dpr": "support", "rocketqa": "support", "colbertv2": "support", "gtr": "partial_support", "hyde": "conditional_refute"}},
+    {"id": "B", "claim": "Providing more retrieved documents to a language model always improves its performance.", "level": "moderate",
+     "labels": {"lost-in-the-middle": "refute", "in-context-ralm": "partial_support", "replug": "partial_support", "adaptive-retrieval": "conditional_refute", "flare": "conditional_refute"}},
+    {"id": "C", "claim": "Large language models can improve retrieval without relevance labels.", "level": "none",
+     "labels": {"hyde": "support", "query2doc": "support", "gtr": "neutral", "dpr": "neutral"}},
+    {"id": "D", "claim": "Pre-training improves the effectiveness of dense retrievers.", "level": "none",
+     "labels": {"condenser": "support", "cocondenser": "support", "dpr": "neutral", "rocketqa": "neutral"}}
+  ]
+}

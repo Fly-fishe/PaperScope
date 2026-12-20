@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.venv-paperqa/
+evidence/library.sqlite3
+evidence/reproduced/
+data/papers/*.pdf

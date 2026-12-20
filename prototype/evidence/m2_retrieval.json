@@ -1,0 +1,232 @@
+{
+  "cases": [
+    {
+      "id": "dpr-dual-encoder",
+      "question": "What dualencoder framework learns embeddings from questions and passages in Dense Passage Retrieval?",
+      "doc_id": "dpr",
+      "pdf_page": 1,
+      "expected_page_rank": 1,
+      "hits": [
+        {
+          "doc_id": "dpr",
+          "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "year": 2020,
+          "file": "dpr.pdf",
+          "url": "https://aclanthology.org/2020.emnlp-main.550/",
+          "pdf_url": "https://aclanthology.org/2020.emnlp-main.550.pdf",
+          "page": 1,
+          "chunk": 2,
+          "score": 17.220890866660856,
+          "preview": "vector space models, such as TF-IDF or BM25, are the de facto"
+        },
+        {
+          "doc_id": "dpr",
+          "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "year": 2020,
+          "file": "dpr.pdf",
+          "url": "https://aclanthology.org/2020.emnlp-main.550/",
+          "pdf_url": "https://aclanthology.org/2020.emnlp-main.550.pdf",
+          "page": 9,
+          "chunk": 3,
+          "score": 8.571946763422172,
+          "preview": "not the focus of this work, dense representations from pretrained models, along"
+        },
+        {
+          "doc_id": "dpr",
+          "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "year": 2020,
+          "file": "dpr.pdf",
+          "url": "https://aclanthology.org/2020.emnlp-main.550/",
+          "pdf_url": "https://aclanthology.org/2020.emnlp-main.550.pdf",
+          "page": 3,
+          "chunk": 4,
+          "score": 8.549358659866868,
+          "preview": "During inference time, we apply the passage encoderEP to all the passages"
+        },
+        {
+          "doc_id": "colbertv2",
+          "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+          "year": 2022,
+          "file": "colbertv2.pdf",
+          "url": "https://aclanthology.org/2022.naacl-main.272/",
+          "pdf_url": "https://aclanthology.org/2022.naacl-main.272.pdf",
+          "page": 13,
+          "chunk": 4,
+          "score": 8.246676372595868,
+          "preview": "in Information Retrieval , pages 1723–1727. Aditya Krishna Menon, Sadeep Jayasumana, Seungyeon"
+        },
+        {
+          "doc_id": "colbertv2",
+          "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+          "year": 2022,
+          "file": "colbertv2.pdf",
+          "url": "https://aclanthology.org/2022.naacl-main.272/",
+          "pdf_url": "https://aclanthology.org/2022.naacl-main.272.pdf",
+          "page": 14,
+          "chunk": 8,
+          "score": 8.070368849281458,
+          "preview": "Conference on Research and Development in Information Retrieval, pages 1503–1512. Jingtao Zhan,"
+        }
+      ]
+    },
+    {
+      "id": "colbert-compression",
+      "question": "What residual compression and denoised supervision strategy does ColBERTv2 introduce?",
+      "doc_id": "colbertv2",
+      "pdf_page": 1,
+      "expected_page_rank": 1,
+      "hits": [
+        {
+          "doc_id": "colbertv2",
+          "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+          "year": 2022,
+          "file": "colbertv2.pdf",
+          "url": "https://aclanthology.org/2022.naacl-main.272/",
+          "pdf_url": "https://aclanthology.org/2022.naacl-main.272.pdf",
+          "page": 1,
+          "chunk": 2,
+          "score": 20.331614001625876,
+          "preview": "methods encode queries and documents into single-vector representations, late interaction models produce"
+        },
+        {
+          "doc_id": "colbertv2",
+          "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+          "year": 2022,
+          "file": "colbertv2.pdf",
+          "url": "https://aclanthology.org/2022.naacl-main.272/",
+          "pdf_url": "https://aclanthology.org/2022.naacl-main.272.pdf",
+          "page": 2,
+          "chunk": 4,
+          "score": 16.80010642344656,
+          "preview": "the following contributions: 1. We propose ColBERTv2, a retriever that combines denoised"
+        },
+        {
+          "doc_id": "colbertv2",
+          "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+          "year": 2022,
+          "file": "colbertv2.pdf",
+          "url": "https://aclanthology.org/2022.naacl-main.272/",
+          "pdf_url": "https://aclanthology.org/2022.naacl-main.272.pdf",
+          "page": 7,
+          "chunk": 9,
+          "score": 14.35276457089377,
+          "preview": "models permit it to accept similar gains under distillation, especially when using"
+        },
+        {
+          "doc_id": "colbertv2",
+          "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+          "year": 2022,
+          "file": "colbertv2.pdf",
+          "url": "https://aclanthology.org/2022.naacl-main.272/",
+          "pdf_url": "https://aclanthology.org/2022.naacl-main.272.pdf",
+          "page": 10,
+          "chunk": 8,
+          "score": 11.511725676043055,
+          "preview": "caution that empirical trends can change as innovations are introduced to each"
+        },
+        {
+          "doc_id": "colbertv2",
+          "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+          "year": 2022,
+          "file": "colbertv2.pdf",
+          "url": "https://aclanthology.org/2022.naacl-main.272/",
+          "pdf_url": "https://aclanthology.org/2022.naacl-main.272.pdf",
+          "page": 9,
+          "chunk": 8,
+          "score": 10.980169383150692,
+          "preview": "query in Appendix C. 6 Conclusion We introduced ColBERTv2, a retriever that"
+        }
+      ]
+    },
+    {
+      "id": "flare-trigger",
+      "question": "How does FLARE use an upcoming sentence and low-confidence tokens to retrieve documents?",
+      "doc_id": "flare",
+      "pdf_page": 1,
+      "expected_page_rank": 1,
+      "hits": [
+        {
+          "doc_id": "flare",
+          "title": "Active Retrieval Augmented Generation",
+          "year": 2023,
+          "file": "flare.pdf",
+          "url": "https://aclanthology.org/2023.emnlp-main.495/",
+          "pdf_url": "https://aclanthology.org/2023.emnlp-main.495.pdf",
+          "page": 1,
+          "chunk": 3,
+          "score": 21.514388147126134,
+          "preview": "course of the generation. We propose Forward-Looking Active REtrieval augmented generation (FLARE),"
+        },
+        {
+          "doc_id": "flare",
+          "title": "Active Retrieval Augmented Generation",
+          "year": 2023,
+          "file": "flare.pdf",
+          "url": "https://aclanthology.org/2023.emnlp-main.495/",
+          "pdf_url": "https://aclanthology.org/2023.emnlp-main.495.pdf",
+          "page": 2,
+          "chunk": 8,
+          "score": 15.583320199772233,
+          "preview": "to retrieve relevant documents if it contains low-probability tokens and regenerate the"
+        },
+        {
+          "doc_id": "flare",
+          "title": "Active Retrieval Augmented Generation",
+          "year": 2023,
+          "file": "flare.pdf",
+          "url": "https://aclanthology.org/2023.emnlp-main.495/",
+          "pdf_url": "https://aclanthology.org/2023.emnlp-main.495.pdf",
+          "page": 5,
+          "chunk": 2,
+          "score": 13.893930384087813,
+          "preview": "are marked with underlines. ing information. We propose two simple methods to"
+        },
+        {
+          "doc_id": "flare",
+          "title": "Active Retrieval Augmented Generation",
+          "year": 2023,
+          "file": "flare.pdf",
+          "url": "https://aclanthology.org/2023.emnlp-main.495/",
+          "pdf_url": "https://aclanthology.org/2023.emnlp-main.495.pdf",
+          "page": 9,
+          "chunk": 1,
+          "score": 13.497395730054812,
+          "preview": "β EM F 1 Prec. Rec. 0.0 0.488 0.576 0.571 0.605 0.2"
+        },
+        {
+          "doc_id": "flare",
+          "title": "Active Retrieval Augmented Generation",
+          "year": 2023,
+          "file": "flare.pdf",
+          "url": "https://aclanthology.org/2023.emnlp-main.495/",
+          "pdf_url": "https://aclanthology.org/2023.emnlp-main.495.pdf",
+          "page": 4,
+          "chunk": 6,
+          "score": 13.243922042510047,
+          "preview": "relevant documents, and then regenerate the next sentence st. The reason we"
+        }
+      ]
+    },
+    {
+      "id": "outside-corpus",
+      "question": "What is the orbital eccentricity of Halley's comet?",
+      "doc_id": null,
+      "pdf_page": null,
+      "expected_page_rank": null,
+      "hits": [
+        {
+          "doc_id": "colbertv2",
+          "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+          "year": 2022,
+          "file": "colbertv2.pdf",
+          "url": "https://aclanthology.org/2022.naacl-main.272/",
+          "pdf_url": "https://aclanthology.org/2022.naacl-main.272.pdf",
+          "page": 7,
+          "chunk": 2,
+          "score": 7.859954361559433,
+          "preview": "Q: Snoopy can balance on an edge atop his doghouse. Is any"
+        }
+      ]
+    }
+  ]
+}

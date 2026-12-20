@@ -1,0 +1,12 @@
+{
+  "papers_indexed": 3,
+  "pdf_pages": 57,
+  "indexed_passages": 449,
+  "expected_pages_in_top_5": 3,
+  "queries_with_expected_page": 3,
+  "answers_with_excerpts": 3,
+  "citations_verified_from_source_pdf": 3,
+  "out_of_scope_abstained": true,
+  "comparison_examples": 2,
+  "trend_corpus_documents": 3
+}

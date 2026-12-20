@@ -1,0 +1,22 @@
+[
+  {
+    "id": "dpr-vs-colbertv2",
+    "question": "How do these passage retrievers represent and match text?",
+    "relation": "Different retrieval designs",
+    "rationale": "DPR uses a dual encoder to produce dense representations. ColBERTv2 preserves late interaction and uses compression. The passages describe design choices, not contradictory claims about a common benchmark.",
+    "claims": [
+      {"doc_id": "dpr", "page": 1, "excerpt": "embeddings are learned from a small number of questions and passages by a simple dualencoder framework."},
+      {"doc_id": "colbertv2", "page": 1, "excerpt": "late interaction models produce multi-vector representations at the granularity of each token"}
+    ]
+  },
+  {
+    "id": "dpr-vs-flare",
+    "question": "Which stage of the question-answering workflow does the method address?",
+    "relation": "Different workflow stages",
+    "rationale": "DPR studies selecting candidate passages for open-domain question answering. FLARE studies when to retrieve additional information during generation. Neither excerpt makes a claim about the superiority of its method over the other.",
+    "claims": [
+      {"doc_id": "dpr", "page": 1, "excerpt": "Open-domain question answering relies on efficient passage retrieval to select candidate contexts"},
+      {"doc_id": "flare", "page": 1, "excerpt": "actively decide when and what to retrieve across the course of the generation."}
+    ]
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "description": "Document-level relevance labels for the 14-paper demo corpus. Gain 2 = the paper directly answers, 1 = related. Written by the developer from the papers' abstracts and sections before running the system; split is fixed (dev selects weights, test reports results).",
+  "corpus": "data/demo_papers/manifest.json",
+  "queries": [
+    {"id": "f01", "split": "dev", "kind": "factual", "query": "What in-batch negatives training does DPR use for its dual encoder?", "relevant": {"dpr": 2, "rocketqa": 1}},
+    {"id": "f02", "split": "test", "kind": "factual", "query": "How does ColBERTv2 use residual compression to reduce index size?", "relevant": {"colbertv2": 2}},
+    {"id": "f03", "split": "test", "kind": "factual", "query": "What is denoised hard negative sampling with a cross-encoder in RocketQA?", "relevant": {"rocketqa": 2}},
+    {"id": "f04", "split": "dev", "kind": "factual", "query": "How does the Condenser architecture condition the CLS representation during pre-training?", "relevant": {"condenser": 2, "cocondenser": 1}},
+    {"id": "f05", "split": "test", "kind": "factual", "query": "What corpus-level contrastive loss does coCondenser add during pre-training?", "relevant": {"cocondenser": 2, "condenser": 1}},
+    {"id": "f06", "split": "test", "kind": "factual", "query": "How does scaling up the T5 dual encoder size affect GTR out-of-domain BEIR performance?", "relevant": {"gtr": 2}},
+    {"id": "f07", "split": "dev", "kind": "factual", "query": "How does HyDE generate a hypothetical document with InstructGPT and encode it with Contriever?", "relevant": {"hyde": 2}},
+    {"id": "f08", "split": "test", "kind": "factual", "query": "How does query2doc generate pseudo-documents with few-shot prompting to expand BM25 queries?", "relevant": {"query2doc": 2, "hyde": 1}},
+    {"id": "f09", "split": "test", "kind": "factual", "query": "How does FLARE trigger retrieval when generated tokens have low probability?", "relevant": {"flare": 2}},
+    {"id": "f10", "split": "dev", "kind": "factual", "query": "How does In-Context RALM prepend retrieved documents to the input without modifying the LM?", "relevant": {"in-context-ralm": 2, "replug": 1}},
+    {"id": "f11", "split": "test", "kind": "factual", "query": "What is the PopQA dataset and how does entity popularity affect accuracy?", "relevant": {"adaptive-retrieval": 2}},
+    {"id": "f12", "split": "test", "kind": "factual", "query": "How does REPLUG train the retriever using language model supervision (LSR)?", "relevant": {"replug": 2}},
+    {"id": "f13", "split": "dev", "kind": "factual", "query": "What happens to accuracy when the relevant document is placed in the middle of the input context?", "relevant": {"lost-in-the-middle": 2}},
+    {"id": "f14", "split": "test", "kind": "factual", "query": "What are propositions as retrieval units in Dense X Retrieval and FactoidWiki?", "relevant": {"dense-x": 2}},
+
+    {"id": "p01", "split": "test", "kind": "paraphrase", "query": "How do separate encoders represent a search question and a candidate passage?", "relevant": {"dpr": 2, "gtr": 1, "rocketqa": 1}},
+    {"id": "p02", "split": "test", "kind": "paraphrase", "query": "Which method uses its predicted next sentence to decide whether to look up new evidence?", "relevant": {"flare": 2}},
+    {"id": "p03", "split": "dev", "kind": "paraphrase", "query": "Do language models make use of information equally regardless of where it appears in a long prompt?", "relevant": {"lost-in-the-middle": 2}},
+    {"id": "p04", "split": "test", "kind": "paraphrase", "query": "Can a retriever work on new domains without labeled training pairs by imagining what an answer would look like?", "relevant": {"hyde": 2, "query2doc": 1}},
+    {"id": "p05", "split": "test", "kind": "paraphrase", "query": "Should looking things up be skipped for questions about well-known subjects that a model already memorized?", "relevant": {"adaptive-retrieval": 2, "flare": 1}},
+    {"id": "p06", "split": "dev", "kind": "paraphrase", "query": "Is it better to index short atomic facts instead of whole paragraphs?", "relevant": {"dense-x": 2}},
+    {"id": "p07", "split": "test", "kind": "paraphrase", "query": "How can a frozen black-box model benefit from documents fetched by a separate search component?", "relevant": {"replug": 2, "in-context-ralm": 2}},
+    {"id": "p08", "split": "test", "kind": "paraphrase", "query": "How can the storage footprint of token-level vector representations be shrunk?", "relevant": {"colbertv2": 2}},
+
+    {"id": "c01", "split": "dev", "kind": "comparative", "query": "Compare DPR and ColBERTv2 in how they represent queries and passages", "relevant": {"dpr": 2, "colbertv2": 2}},
+    {"id": "c02", "split": "test", "kind": "comparative", "query": "What is the difference between HyDE and Query2doc in using large language models for retrieval?", "relevant": {"hyde": 2, "query2doc": 2}},
+    {"id": "c03", "split": "test", "kind": "comparative", "query": "Compare Condenser and coCondenser pre-training for dense retrieval", "relevant": {"condenser": 2, "cocondenser": 2}},
+    {"id": "c04", "split": "dev", "kind": "comparative", "query": "How does REPLUG differ from In-Context RALM in combining retrieved documents with a language model?", "relevant": {"replug": 2, "in-context-ralm": 2}},
+    {"id": "c05", "split": "test", "kind": "comparative", "query": "Compare FLARE active retrieval versus adaptive retrieval based on entity popularity", "relevant": {"flare": 2, "adaptive-retrieval": 2}},
+
+    {"id": "s01", "split": "test", "kind": "survey", "query": "What approaches exist for pre-training dense retrievers?", "relevant": {"condenser": 2, "cocondenser": 2, "gtr": 1}},
+    {"id": "s02", "split": "dev", "kind": "survey", "query": "Summarize methods for training dense passage retrievers with hard negatives", "relevant": {"rocketqa": 2, "dpr": 2, "cocondenser": 1, "colbertv2": 1}},
+    {"id": "s03", "split": "test", "kind": "survey", "query": "What are the main approaches to augment language model generation with retrieval?", "relevant": {"in-context-ralm": 2, "replug": 2, "flare": 2, "adaptive-retrieval": 1, "lost-in-the-middle": 1}},
+    {"id": "s04", "split": "test", "kind": "survey", "query": "Overview of query expansion and zero-shot retrieval techniques using LLMs", "relevant": {"query2doc": 2, "hyde": 2}},
+    {"id": "s05", "split": "dev", "kind": "survey", "query": "What retrieval granularities and indexing units have been studied?", "relevant": {"dense-x": 2, "dpr": 1, "colbertv2": 1}},
+
+    {"id": "v01", "split": "test", "kind": "controversial", "query": "Does adding more retrieved documents always improve language model performance?", "relevant": {"lost-in-the-middle": 2, "adaptive-retrieval": 1, "flare": 1, "in-context-ralm": 1}},
+    {"id": "v02", "split": "dev", "kind": "controversial", "query": "Do dense retrievers really outperform BM25 in zero-shot settings?", "relevant": {"gtr": 2, "hyde": 2, "query2doc": 1, "cocondenser": 1}},
+    {"id": "v03", "split": "test", "kind": "controversial", "query": "Is retrieval augmentation harmful for questions about popular entities?", "relevant": {"adaptive-retrieval": 2}},
+    {"id": "v04", "split": "test", "kind": "controversial", "query": "Does larger model size really make dual encoders generalize better?", "relevant": {"gtr": 2}}
+  ],
+  "out_of_corpus": [
+    "What is the orbital eccentricity of Halley's comet?",
+    "What dosage of ibuprofen is recommended for children?",
+    "Which grape varieties are used in Bordeaux wine?"
+  ]
+}

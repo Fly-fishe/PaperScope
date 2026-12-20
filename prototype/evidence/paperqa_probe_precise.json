@@ -1,0 +1,25 @@
+{
+  "paperqa_version": "2026.8.12",
+  "model": "gemma3:1b",
+  "embedding": "sparse",
+  "documents": 3,
+  "chunks": 51,
+  "question": "What does FLARE predict about the upcoming sentence and how are low-confidence tokens used to retrieve relevant documents?",
+  "answer": "FLAR predicts that LMs retrieve relevant documents only when they lack knowledge, which helps improve the performance of the methods.",
+  "formatted_answer": "Question: What does FLARE predict about the upcoming sentence and how are low-confidence tokens used to retrieve relevant documents?\n\nFLAR predicts that LMs retrieve relevant documents only when they lack knowledge, which helps improve the performance of the methods.",
+  "retrieved_contexts": [
+    {
+      "chunk": "Flare pages 14-15",
+      "source": "Active Retrieval Augmented Generation (2023)."
+    },
+    {
+      "chunk": "Flare pages 3-4",
+      "source": "Active Retrieval Augmented Generation (2023)."
+    },
+    {
+      "chunk": "Flare pages 2-3",
+      "source": "Active Retrieval Augmented Generation (2023)."
+    }
+  ],
+  "retrieved_chunk_names_in_answer": []
+}

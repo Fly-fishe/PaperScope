@@ -1,0 +1,13 @@
+.venv/
+**/__pycache__/
+frontend/node_modules/
+frontend/dist/
+data/uploads/
+data/vectors/
+data/app.sqlite3*
+data/demo_papers/*.pdf
+experiments/workdir/
+tests/e2e/screenshots/
+prototype/data/papers/
+prototype/evidence/reproduced/
+.claude/

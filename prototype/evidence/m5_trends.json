@@ -1,0 +1,168 @@
+{
+  "mode": "manifest_tag_counts",
+  "papers_counted": 3,
+  "excluded_without_manifest": [],
+  "corpus_by_year": {
+    "2020": 1,
+    "2022": 1,
+    "2023": 1
+  },
+  "topics": [
+    {
+      "topic": "Active retrieval",
+      "by_year": [
+        {
+          "year": 2020,
+          "papers": 0,
+          "corpus_papers": 1,
+          "sample_share": 0.0
+        },
+        {
+          "year": 2022,
+          "papers": 0,
+          "corpus_papers": 1,
+          "sample_share": 0.0
+        },
+        {
+          "year": 2023,
+          "papers": 1,
+          "corpus_papers": 1,
+          "sample_share": 1.0
+        }
+      ],
+      "sources": [
+        {
+          "id": "flare",
+          "year": 2023,
+          "url": "https://aclanthology.org/2023.emnlp-main.495/"
+        }
+      ]
+    },
+    {
+      "topic": "Late interaction",
+      "by_year": [
+        {
+          "year": 2020,
+          "papers": 0,
+          "corpus_papers": 1,
+          "sample_share": 0.0
+        },
+        {
+          "year": 2022,
+          "papers": 1,
+          "corpus_papers": 1,
+          "sample_share": 1.0
+        },
+        {
+          "year": 2023,
+          "papers": 0,
+          "corpus_papers": 1,
+          "sample_share": 0.0
+        }
+      ],
+      "sources": [
+        {
+          "id": "colbertv2",
+          "year": 2022,
+          "url": "https://aclanthology.org/2022.naacl-main.272/"
+        }
+      ]
+    },
+    {
+      "topic": "Passage retrieval",
+      "by_year": [
+        {
+          "year": 2020,
+          "papers": 1,
+          "corpus_papers": 1,
+          "sample_share": 1.0
+        },
+        {
+          "year": 2022,
+          "papers": 1,
+          "corpus_papers": 1,
+          "sample_share": 1.0
+        },
+        {
+          "year": 2023,
+          "papers": 0,
+          "corpus_papers": 1,
+          "sample_share": 0.0
+        }
+      ],
+      "sources": [
+        {
+          "id": "dpr",
+          "year": 2020,
+          "url": "https://aclanthology.org/2020.emnlp-main.550/"
+        },
+        {
+          "id": "colbertv2",
+          "year": 2022,
+          "url": "https://aclanthology.org/2022.naacl-main.272/"
+        }
+      ]
+    },
+    {
+      "topic": "Question answering",
+      "by_year": [
+        {
+          "year": 2020,
+          "papers": 1,
+          "corpus_papers": 1,
+          "sample_share": 1.0
+        },
+        {
+          "year": 2022,
+          "papers": 0,
+          "corpus_papers": 1,
+          "sample_share": 0.0
+        },
+        {
+          "year": 2023,
+          "papers": 0,
+          "corpus_papers": 1,
+          "sample_share": 0.0
+        }
+      ],
+      "sources": [
+        {
+          "id": "dpr",
+          "year": 2020,
+          "url": "https://aclanthology.org/2020.emnlp-main.550/"
+        }
+      ]
+    },
+    {
+      "topic": "Retrieval augmented generation",
+      "by_year": [
+        {
+          "year": 2020,
+          "papers": 0,
+          "corpus_papers": 1,
+          "sample_share": 0.0
+        },
+        {
+          "year": 2022,
+          "papers": 0,
+          "corpus_papers": 1,
+          "sample_share": 0.0
+        },
+        {
+          "year": 2023,
+          "papers": 1,
+          "corpus_papers": 1,
+          "sample_share": 1.0
+        }
+      ],
+      "sources": [
+        {
+          "id": "flare",
+          "year": 2023,
+          "url": "https://aclanthology.org/2023.emnlp-main.495/"
+        }
+      ]
+    }
+  ],
+  "scope": "Counts and shares refer only to the selected demonstration corpus."
+}

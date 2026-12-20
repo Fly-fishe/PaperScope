@@ -1,0 +1,6 @@
+[
+  {"id": "dpr-dual-encoder", "question": "What dualencoder framework learns embeddings from questions and passages in Dense Passage Retrieval?", "doc_id": "dpr", "pdf_page": 1},
+  {"id": "colbert-compression", "question": "What residual compression and denoised supervision strategy does ColBERTv2 introduce?", "doc_id": "colbertv2", "pdf_page": 1},
+  {"id": "flare-trigger", "question": "How does FLARE use an upcoming sentence and low-confidence tokens to retrieve documents?", "doc_id": "flare", "pdf_page": 1},
+  {"id": "outside-corpus", "question": "What is the orbital eccentricity of Halley's comet?", "doc_id": null, "pdf_page": null}
+]

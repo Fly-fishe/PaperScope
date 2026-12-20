@@ -1,0 +1,32 @@
+[
+  {
+    "id": "dpr",
+    "file": "dpr.pdf",
+    "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+    "year": 2020,
+    "url": "https://aclanthology.org/2020.emnlp-main.550/",
+    "pdf_url": "https://aclanthology.org/2020.emnlp-main.550.pdf",
+    "sha256": "2abfc7991519be2b8ce30215905516fdb593218b7bf59e50ece0d8a088a7c4d5",
+    "topics": ["Passage retrieval", "Question answering"]
+  },
+  {
+    "id": "colbertv2",
+    "file": "colbertv2.pdf",
+    "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+    "year": 2022,
+    "url": "https://aclanthology.org/2022.naacl-main.272/",
+    "pdf_url": "https://aclanthology.org/2022.naacl-main.272.pdf",
+    "sha256": "62d6558f515ef6a62dfb3047f8d79262613c7f13503cdf74d048804e17a6de93",
+    "topics": ["Passage retrieval", "Late interaction"]
+  },
+  {
+    "id": "flare",
+    "file": "flare.pdf",
+    "title": "Active Retrieval Augmented Generation",
+    "year": 2023,
+    "url": "https://aclanthology.org/2023.emnlp-main.495/",
+    "pdf_url": "https://aclanthology.org/2023.emnlp-main.495.pdf",
+    "sha256": "5536c9136a510c9430a02a3424963ef7e3c2338e8e421ff51c98e7db3480d34c",
+    "topics": ["Retrieval augmented generation", "Active retrieval"]
+  }
+]

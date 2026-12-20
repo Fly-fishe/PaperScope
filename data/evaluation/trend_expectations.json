@@ -1,0 +1,11 @@
+{
+  "description": "Developer judgement of how each manual tag moves within this 14-paper corpus (2020-2024). Used to check the trend scorer, not the field as a whole.",
+  "expected": {
+    "Dense retrieval": "declining",
+    "Retrieval augmented generation": "emerging",
+    "Question answering": "insufficient",
+    "Retriever pre-training": "insufficient",
+    "LLM-assisted retrieval": "insufficient",
+    "Adaptive retrieval": "insufficient"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Questions prepared for the live demonstration and checked by scripts/smoke_demo.py. They are separate from the evaluation test set and say nothing about accuracy in general.",
+  "questions": [
+    {"question": "Does adding more retrieved documents always improve language model performance?", "expect": "answered", "expect_titles": ["Lost in the Middle"], "min_citations": 2},
+    {"question": "How does FLARE decide when to retrieve during generation?", "expect": "answered", "expect_titles": ["Active Retrieval"]},
+    {"question": "Compare HyDE and Query2doc for using large language models in retrieval", "expect": "answered", "expect_titles": ["Precise Zero-Shot", "Query2doc"], "min_citations": 2},
+    {"question": "How does ColBERTv2 use residual compression to reduce index size?", "expect": "answered", "expect_titles": ["ColBERTv2"]},
+    {"question": "What is the PopQA dataset and how does entity popularity affect accuracy?", "expect": "answered", "expect_titles": ["When Not to Trust"]},
+    {"question": "What are propositions as retrieval units in Dense X Retrieval?", "expect": "answered", "expect_titles": ["Dense X"]},
+    {"question": "What is the orbital eccentricity of Halley's comet?", "expect": "insufficient_evidence"}
+  ],
+  "comparison": {
+    "claim": "Dense retrievers outperform BM25 for passage retrieval.",
+    "title_prefixes": ["Dense Passage", "RocketQA", "ColBERTv2", "Large Dual", "Precise Zero-Shot"],
+    "accept_levels": ["mild", "moderate", "high"]
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "cases": [
+    {
+      "id": "dpr-dual-encoder",
+      "status": "excerpt_found",
+      "question": "What dualencoder framework learns embeddings from questions and passages in Dense Passage Retrieval?",
+      "mode": "extractive_baseline",
+      "answer": "In this work, we show that retrieval can be practically implemented using dense representations alone, where embeddings are learned from a small number of questions and passages by a simple dualencoder framework. [1]",
+      "matched_query_terms": [
+        "dense",
+        "dualencoder",
+        "embeddings",
+        "framework",
+        "passages",
+        "questions",
+        "retrieval"
+      ],
+      "lexical_coverage": 0.778,
+      "retrieved_page_rank": 1,
+      "citations": [
+        {
+          "doc_id": "dpr",
+          "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "file": "dpr.pdf",
+          "pdf_page": 1,
+          "pdf_sha256": "2abfc7991519be2b8ce30215905516fdb593218b7bf59e50ece0d8a088a7c4d5",
+          "url": "https://aclanthology.org/2020.emnlp-main.550.pdf#page=1",
+          "offset_in_normalized_page": 726,
+          "excerpt": "In this work, we show that retrieval can be practically implemented using dense representations alone, where embeddings are learned from a small number of questions and passages by a simple dualencoder framework.",
+          "verified_against_pdf": true
+        }
+      ]
+    },
+    {
+      "id": "colbert-compression",
+      "status": "excerpt_found",
+      "question": "What residual compression and denoised supervision strategy does ColBERTv2 introduce?",
+      "mode": "extractive_baseline",
+      "answer": "In this work, we introduce ColBERTv2, a retriever that couples an aggressive residual compression mechanism with a denoised supervision strategy to simultaneously improve the quality and space footprint of late interaction. [1]",
+      "matched_query_terms": [
+        "colbertv2",
+        "compression",
+        "denoised",
+        "introduce",
+        "residual",
+        "strategy",
+        "supervision"
+      ],
+      "lexical_coverage": 1.0,
+      "retrieved_page_rank": 1,
+      "citations": [
+        {
+          "doc_id": "colbertv2",
+          "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+          "file": "colbertv2.pdf",
+          "pdf_page": 1,
+          "pdf_sha256": "62d6558f515ef6a62dfb3047f8d79262613c7f13503cdf74d048804e17a6de93",
+          "url": "https://aclanthology.org/2022.naacl-main.272.pdf#page=1",
+          "offset_in_normalized_page": 1027,
+          "excerpt": "In this work, we introduce ColBERTv2, a retriever that couples an aggressive residual compression mechanism with a denoised supervision strategy to simultaneously improve the quality and space footprint of late interaction.",
+          "verified_against_pdf": true
+        }
+      ]
+    },
+    {
+      "id": "flare-trigger",
+      "status": "excerpt_found",
+      "question": "How does FLARE use an upcoming sentence and low-confidence tokens to retrieve documents?",
+      "mode": "extractive_baseline",
+      "answer": "We propose Forward-Looking Active REtrieval augmented generation (FLARE), a generic method which iteratively uses a prediction of the upcoming sentence to anticipate future content, which is then utilized as a query to retrieve relevant documents to regenerate the sentence if it contains low-confidence tokens. [1]",
+      "matched_query_terms": [
+        "confidence",
+        "documents",
+        "flare",
+        "low",
+        "retrieve",
+        "sentence",
+        "tokens",
+        "upcoming"
+      ],
+      "lexical_coverage": 1.0,
+      "retrieved_page_rank": 1,
+      "citations": [
+        {
+          "doc_id": "flare",
+          "title": "Active Retrieval Augmented Generation",
+          "file": "flare.pdf",
+          "pdf_page": 1,
+          "pdf_sha256": "5536c9136a510c9430a02a3424963ef7e3c2338e8e421ff51c98e7db3480d34c",
+          "url": "https://aclanthology.org/2023.emnlp-main.495.pdf#page=1",
+          "offset_in_normalized_page": 1236,
+          "excerpt": "We propose Forward-Looking Active REtrieval augmented generation (FLARE), a generic method which iteratively uses a prediction of the upcoming sentence to anticipate future content, which is then utilized as a query to retrieve relevant documents to regenerate the sentence if it contains low-confidence tokens.",
+          "verified_against_pdf": true
+        }
+      ]
+    },
+    {
+      "id": "outside-corpus",
+      "status": "insufficient_evidence",
+      "question": "What is the orbital eccentricity of Halley's comet?",
+      "citations": [],
+      "reason": "No retrieved sentence met the lexical coverage threshold."
+    }
+  ]
+}
