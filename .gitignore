@@ -11,3 +11,5 @@ experiments/workdir/
 tests/e2e/screenshots/
 
 .DS_Store
+frontend/dist-v2/
+data/dev_v2/

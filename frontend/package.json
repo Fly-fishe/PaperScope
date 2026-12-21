@@ -10,10 +10,12 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "2.3.1",
+    "cytoscape": "^3.33.1",
     "dompurify": "3.2.4",
     "echarts": "5.6.0",
     "element-plus": "2.9.7",
     "marked": "15.0.7",
+    "pdfjs-dist": "^5.4.624",
     "vue": "3.5.13",
     "vue-router": "4.5.0"
   },

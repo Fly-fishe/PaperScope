@@ -57,6 +57,7 @@ class ReviewIn(BaseModel):
 
 class DraftIn(BaseModel):
     draft: str = Field(max_length=200_000)
+    base_revision: int | None = Field(default=None, ge=1)
 
 
 def _record_run(conn, project_id, kind, config, metrics, elapsed_ms):
@@ -227,8 +228,9 @@ def create_review(project_id: int, body: ReviewIn, user: dict = Depends(current_
     run_id = conn.execute("INSERT INTO review_runs(project_id, user_id, params, result, draft, duration_ms) VALUES (?, ?, ?, ?, ?, ?)",
                           (project_id, user["id"], db.dumps(body.model_dump()), db.dumps(result), result["draft"],
                            result["elapsed_ms"])).lastrowid
+    conn.execute("INSERT INTO review_revisions(review_id,revision,draft,author_id) VALUES(?,1,?,?)",(run_id,result["draft"],user["id"]))
     _record_run(conn, project_id, "review", result["params"], result["variants"], result["elapsed_ms"])
-    return {"id": run_id, **result}
+    return {"id": run_id, "revision":1, **result}
 
 
 @router.get("/reviews")
@@ -244,16 +246,48 @@ def get_review(project_id: int, run_id: int, user: dict = Depends(current_user),
     found = db.row(conn, "SELECT * FROM review_runs WHERE id = ? AND project_id = ?", (run_id, project_id))
     if not found:
         raise api_error(404, "review_not_found", "Review not found.")
-    return {**json.loads(found["result"]), "id": run_id, "draft": found["draft"], "updated_at": found["updated_at"]}
+    revision=conn.execute("SELECT COALESCE(MAX(revision),1) FROM review_revisions WHERE review_id=?",(run_id,)).fetchone()[0]
+    return {**json.loads(found["result"]), "id": run_id, "draft": found["draft"], "updated_at": found["updated_at"],"revision":revision}
 
 
 @router.put("/reviews/{run_id}/draft")
 def save_draft(project_id: int, run_id: int, body: DraftIn, user: dict = Depends(current_user), conn: sqlite3.Connection = Depends(get_conn)):
     require_project(conn, user, project_id, "editor")
-    if not conn.execute("UPDATE review_runs SET draft = ?, updated_at = datetime('now') WHERE id = ? AND project_id = ?",
-                        (body.draft, run_id, project_id)).rowcount:
-        raise api_error(404, "review_not_found", "Review not found.")
-    return {"ok": True}
+    review=db.row(conn,"SELECT id,draft FROM review_runs WHERE project_id=? AND id=?",(project_id,run_id))
+    if not review:
+        raise api_error(404,"review_not_found","Review not found.")
+    revision=conn.execute("SELECT COALESCE(MAX(revision),0) FROM review_revisions WHERE review_id=?",(run_id,)).fetchone()[0]
+    if body.base_revision is not None and body.base_revision!=revision:
+        raise api_error(409,"revision_conflict","综述已更新，请重新加载最新版本。",revision=revision)
+    if body.draft==review["draft"]:
+        return {"ok":True,"revision":revision}
+    conn.execute("UPDATE review_runs SET draft=?,updated_at=datetime('now') WHERE id=? AND project_id=?",(body.draft,run_id,project_id))
+    conn.execute("INSERT INTO review_revisions(review_id,revision,draft,author_id) VALUES(?,?,?,?)",(run_id,revision+1,body.draft,user["id"]))
+    return {"ok":True,"revision":revision+1}
+
+@router.get("/reviews/{run_id}/revisions")
+def review_revisions(project_id:int,run_id:int,user:dict=Depends(current_user),conn=Depends(get_conn)):
+    require_project(conn,user,project_id)
+    if not db.row(conn,"SELECT id FROM review_runs WHERE id=? AND project_id=?",(run_id,project_id)):
+        raise api_error(404,"review_not_found","Review not found.")
+    return db.rows(conn,"SELECT revision,draft,author_id,created_at FROM review_revisions WHERE review_id=? ORDER BY revision DESC",(run_id,))
+
+@router.get("/reviews/{run_id}/bibtex",response_class=PlainTextResponse)
+def review_bibtex(project_id:int,run_id:int,user:dict=Depends(current_user),conn=Depends(get_conn)):
+    require_project(conn,user,project_id)
+    review=db.row(conn,"SELECT result FROM review_runs WHERE id=? AND project_id=?",(run_id,project_id))
+    if not review:raise api_error(404,"review_not_found","Review not found.")
+    ids=list(dict.fromkeys(s["document_id"] for s in json.loads(review["result"]).get("sources",[])))
+    out=[]
+    def esc(value):return str(value or "").replace(chr(92)," ").replace("{","(").replace("}",")").replace(chr(10)," ")
+    for did in ids:
+        d=db.row(conn,"SELECT title,authors,year,venue,doi,url FROM documents WHERE id=? AND project_id=?",(did,project_id))
+        if not d:continue
+        fields=[]
+        for label,key in (("title","title"),("author","authors"),("year","year"),("journal","venue"),("doi","doi"),("url","url")):
+            if d[key]:fields.append(f"  {label} = {{{esc(d[key])}}}")
+        out.append("@misc{paperscope"+str(did)+",\n"+",\n".join(fields)+"\n}")
+    return "\n\n".join(out)
 
 
 @router.get("/trends")

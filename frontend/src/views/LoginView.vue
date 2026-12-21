@@ -1,12 +1,12 @@
 <template>
   <div class="login">
     <div class="intro">
-      <h1>科研文献多源证据问答与分析系统</h1>
-      <p>上传论文，检索证据，生成带原文页码引用的回答，比较多篇论文的观点，并分析研究主题趋势。</p>
+      <div class="login-brand"><span>PS</span> PaperScope <small>2.0</small></div><h1>让科研知识<br/>从文献中生长。</h1>
+      <p>从论文阅读到知识探索，在一个研究空间内管理文献、构建 Wiki、关联证据和分析研究方向。</p>
       <ul>
-        <li>结构感知分块与动态融合检索</li>
-        <li>每条引用都回到源文件重新核验</li>
-        <li>可解释的证据评分与冲突分级</li>
+        <li>交互式知识图谱与 Wiki 双向链接</li>
+        <li>沉浸式阅读与可追溯原文证据</li>
+        <li>多篇论文比较与图增强检索</li>
       </ul>
     </div>
     <div class="panel card">
@@ -82,8 +82,8 @@ function demoLogin() {
 
 <style scoped>
 .login { min-height: 100vh; display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center;
-  padding: 48px max(24px, 8vw); background: linear-gradient(135deg, #eef2ff 0%, #f7f9fc 60%); }
-.intro h1 { font-size: 30px; line-height: 1.3; margin: 0 0 16px; }
+  padding: 48px max(24px, 8vw); background: radial-gradient(ellipse at 5% 15%, #d9edec 0%, #edf5f5 33%, #f7fafb 80%); }
+.login-brand{display:flex;gap:10px;align-items:center;font-size:22px;font-weight:750;color:#20596d;margin-bottom:35px}.login-brand span{background:#236a80;color:#fff;border-radius:11px;padding:10px;font-size:17px}.login-brand small{font-size:12px;letter-spacing:1px;color:#6d999d}.intro h1 { font-size: 50px;letter-spacing:-1.5px;color:#173f50; line-height: 1.3; margin: 0 0 16px; }
 .intro p { color: var(--muted); font-size: 16px; line-height: 1.7; max-width: 560px; }
 .intro ul { padding-left: 18px; color: var(--ink); line-height: 2; }
 .card { max-width: 400px; width: 100%; justify-self: center; padding: 24px; box-shadow: 0 10px 30px rgba(30, 50, 120, .08); }

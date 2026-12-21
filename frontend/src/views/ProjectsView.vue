@@ -4,7 +4,7 @@
     <div class="page-head">
       <div>
         <h1>科研项目工作台</h1>
-        <div class="subtle">每个项目拥有独立的文献库、问答记录、观点比较和综述。</div>
+        <div class="subtle">每个研究项目拥有独立的文献库、Wiki、知识图谱、问答及研究洞察。</div>
       </div>
       <div class="row">
         <el-button :loading="importing" @click="importDemo">导入演示项目（14 篇论文）</el-button>
@@ -20,7 +20,7 @@
       还没有项目。可以新建一个空项目上传自己的论文，或导入演示项目快速体验。
     </div>
     <div v-else class="cards">
-      <router-link v-for="p in projects" :key="p.id" :to="`/projects/${p.id}/library`" class="panel card">
+      <router-link v-for="p in projects" :key="p.id" :to="`/projects/${p.id}/overview`" class="panel card">
         <div class="row">
           <b class="title">{{ p.name }}</b>
           <div class="spacer" />
@@ -74,7 +74,7 @@ async function create() {
   try {
     const project = await api.post('/projects', form)
     dialog.value = false
-    router.push(`/projects/${project.id}/library`)
+    router.push(`/projects/${project.id}/overview`)
   } catch (e) { ElMessage.error(errorText(e)) }
 }
 
@@ -83,7 +83,7 @@ async function importDemo() {
   try {
     const project = await api.post('/projects/demo')
     ElMessage.success('演示项目已创建，正在后台解析和索引论文')
-    router.push(`/projects/${project.id}/library`)
+    router.push(`/projects/${project.id}/overview`)
   } catch (e) { ElMessage.error(errorText(e)) } finally { importing.value = false }
 }
 

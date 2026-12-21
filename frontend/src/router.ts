@@ -13,6 +13,12 @@ export const router = createRouter({
       props: (route) => ({ projectId: Number(route.params.projectId) }),
       children: [
         { path: '', redirect: (to) => `/projects/${to.params.projectId}/library` },
+        { path: 'overview', name: 'overview', component: () => import('./views/OverviewView.vue') },
+        { path: 'graph', name: 'graph', component: () => import('./views/GraphView.vue') },
+        { path: 'wiki/:pageId?', name: 'wiki', component: () => import('./views/WikiView.vue') },
+        { path: 'reader/:documentId', name: 'reader', component: () => import('./views/ReaderView.vue') },
+        { path: 'insights', name: 'insights', component: () => import('./views/InsightView.vue') },
+        { path: 'research', name: 'research', component: () => import('./views/ResearchView.vue') },
         { path: 'library', name: 'library', component: () => import('./views/LibraryView.vue') },
         { path: 'ask', name: 'ask', component: () => import('./views/AskView.vue') },
         { path: 'search', name: 'search', component: () => import('./views/SearchView.vue') },

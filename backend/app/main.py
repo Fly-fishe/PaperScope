@@ -12,9 +12,10 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import db
-from .api import analysis, auth, documents, projects, system
+from .api import analysis, auth, documents, projects, system, knowledge
 from .config import settings
 from .security import hash_password
+from .services import knowledge as knowledge_service
 
 log = logging.getLogger(__name__)
 
@@ -25,6 +26,9 @@ def init_database() -> None:
         applied = db.migrate(conn)
         if applied:
             log.info("Applied migrations: %s", ", ".join(applied))
+        for project in db.rows(conn, "SELECT id FROM projects"):
+            knowledge_service.sync_project(conn, project['id'])
+        conn.execute("UPDATE knowledge_jobs SET state='failed',error='Server interrupted; submit again' WHERE state IN ('running','queued')")
         if not db.row(conn, "SELECT id FROM users WHERE email = ?", (settings.demo_email,)):
             conn.execute("INSERT INTO users(username, email, password_hash, role) VALUES ('demo', ?, ?, 'admin')",
                          (settings.demo_email, hash_password(settings.demo_password)))
@@ -68,7 +72,7 @@ async def unexpected_error(_: Request, error: Exception):
     return JSONResponse({"error": {"code": "internal_error", "message": "An unexpected error occurred."}}, status_code=500)
 
 
-for router in (auth.router, projects.router, documents.router, analysis.router, system.router):
+for router in (auth.router, projects.router, documents.router, analysis.router, system.router, knowledge.router):
     app.include_router(router, prefix="/api/v1")
 
 

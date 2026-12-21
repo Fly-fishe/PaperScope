@@ -1,8 +1,8 @@
 <template>
   <header class="topbar">
     <router-link to="/" class="brand">
-      <span class="logo">文</span>
-      <span class="name">科研文献证据问答</span>
+      <span class="logo">PS</span>
+      <span class="name">PaperScope · 科研工作台</span>
     </router-link>
     <slot />
     <div class="spacer" />

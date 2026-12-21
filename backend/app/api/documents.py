@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from .. import db
 from ..config import settings
 from ..security import api_error, current_user, get_conn, require_project
-from ..services import citations, ingest
+from ..services import citations, ingest, knowledge
 
 router = APIRouter(prefix="/projects/{project_id}", tags=["documents"])
 MAX_FILES_PER_REQUEST = 30
@@ -44,8 +44,10 @@ def list_documents(project_id: int, tag: str | None = None, year: int | None = N
                (SELECT id FROM document_tasks t WHERE t.document_id = d.id ORDER BY t.id DESC LIMIT 1) AS task_id
         FROM documents d JOIN projects p ON p.id = d.project_id
         WHERE d.project_id = ? AND d.deleted_at IS NULL ORDER BY d.year DESC, d.id""", (project_id,))
+    reading={r["document_id"]:r for r in db.rows(conn,"SELECT document_id,page,favorite FROM reading_state WHERE user_id=?",(user["id"],))}
     for item in found:
         item["tags"] = json.loads(item["tags"])
+        item["reading"]=reading.get(item["id"],{"page":1,"favorite":False})
     if tag:
         found = [d for d in found if tag in d["tags"]]
     if year:
@@ -113,6 +115,7 @@ def update_document(project_id: int, document_id: int, body: DocumentPatch, user
         conn.execute(f"UPDATE documents SET {', '.join(f'{k} = ?' for k in changes)}, metadata_source = "
                      f"CASE WHEN metadata_source = 'file' THEN 'user' ELSE metadata_source END, updated_at = datetime('now') "
                      f"WHERE id = ?", (*changes.values(), document_id))
+    knowledge.sync_project(conn, project_id)
     return get_document(project_id, document_id, user, conn)
 
 
@@ -122,6 +125,7 @@ def delete_document(project_id: int, document_id: int, background: BackgroundTas
     require_project(conn, user, project_id, "editor")
     document = _document(conn, project_id, document_id)
     ingest.delete_document(conn, document, user["id"])
+    knowledge.sync_project(conn, project_id)
     conn.commit()
     background.add_task(ingest.rebuild_vectors, project_id)
     return {"ok": True}

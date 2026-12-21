@@ -124,6 +124,12 @@ def run_tasks(task_ids: list[int]) -> None:
                              "finished_at = datetime('now') WHERE id = ?", (db.dumps(stats), r["task_id"]))
 
 
+    for project_id in {r['project_id'] for r in parsed}:
+        from .knowledge import sync_project
+        with db.session() as conn:
+            sync_project(conn, project_id)
+
+
 def run_task(task_id: int) -> None:
     run_tasks([task_id])
 

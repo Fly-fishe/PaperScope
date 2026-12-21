@@ -150,11 +150,11 @@ def _evidence_record(candidate: dict, rank: int, documents: dict[int, dict], kin
 
 
 def answer(conn: sqlite3.Connection, project_id: int, question: str, engine: str = "extractive",
-           document_ids: list[int] | None = None, fallback: bool = True) -> dict:
+           document_ids: list[int] | None = None, fallback: bool = True, retrieval_override: dict | None = None) -> dict:
     if engine not in ENGINES:
         raise ValueError(f"Unknown engine {engine}")
     started = time.perf_counter()
-    retrieval = retrieve(conn, project_id, question, Options(k=CANDIDATE_CHUNKS, document_ids=document_ids))
+    retrieval = retrieval_override or retrieve(conn, project_id, question, Options(k=CANDIDATE_CHUNKS, document_ids=document_ids))
     chunks = retrieval["results"]
     documents = {d["id"]: d for d in db.rows(conn, "SELECT * FROM documents WHERE project_id = ?", (project_id,))}
     scorer = Scorer(conn, project_id, retrieval["strategy"], question)

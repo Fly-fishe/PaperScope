@@ -83,10 +83,15 @@
             <el-radio-button value="edit">编辑</el-radio-button>
           </el-radio-group>
           <el-button size="small" :disabled="!canRun" @click="saveDraft">保存</el-button>
-          <el-button size="small" @click="exportDraft">导出 Markdown</el-button>
+          <el-button size="small" @click="showVersions">版本历史</el-button><el-button size="small" @click="exportBib">BibTeX</el-button><el-button size="small" @click="exportDraft">导出 Markdown</el-button>
         </div>
-        <el-input v-if="mode === 'edit'" v-model="draft" type="textarea" :autosize="{ minRows: 18 }" />
-        <MarkdownView v-else :source="draft" />
+        <div class="review-editor-grid">
+          <div><div class="row" style="margin:12px 0"><span class="type-pill">修订 {{result.revision || 1}}</span><span class="subtle">已引用 {{result.sources?.length || 0}} 处原文；编辑后请核对引用。</span></div>
+          <el-input v-if="mode === 'edit'" v-model="draft" type="textarea" :autosize="{ minRows: 18 }" />
+          <MarkdownView v-else :source="draft" /></div>
+          <aside class="review-sources"><div class="filter-heading"><b>综述证据库</b><span class="mini-label">{{result.sources?.length||0}}</span></div><div v-for="source in result.sources||[]" :key="source.marker" class="research-evidence"><b>[{{source.marker}}] {{source.title}}</b><p>{{source.excerpt}}</p><div class="row"><router-link class="text-action" :to="base+'/reader/'+source.document_id+'?page='+source.page+'&text='+encodeURIComponent(source.excerpt)">第 {{source.page}} 页 ↗</router-link><el-button v-if="canRun&&mode==='edit'" size="small" text @click="insertSource(source)">插入引用</el-button></div></div></aside>
+        </div>
+        <el-dialog v-model="versionsOpen" title="综述版本历史" width="min(780px,95vw)"><div v-for="v in versions" :key="v.revision" class="revision-card"><div class="row"><b>修订 {{v.revision}}</b><span class="subtle">{{v.created_at}}</span><div class="spacer"/><el-button v-if="canRun&&v.revision!==result.revision" size="small" @click="restoreVersion(v)">恢复为新修订</el-button></div><pre>{{v.draft}}</pre></div></el-dialog>
       </div>
     </template>
   </div>
@@ -110,6 +115,7 @@ const result = ref<any>(null)
 const runs = ref<any[]>([])
 const draft = ref('')
 const mode = ref<'preview' | 'edit'>('preview')
+const versionsOpen=ref(false),versions=ref<any[]>([])
 const years = computed(() => Object.keys(result.value?.corpus_by_year || {}).map(Number))
 
 const shareOption = computed(() => ({
@@ -154,11 +160,16 @@ async function openRun(id: number) {
 
 async function saveDraft() {
   try {
-    await api.put(`${base.value}/reviews/${result.value.id}/draft`, { draft: draft.value })
+    const saved=await api.put(`${base.value}/reviews/${result.value.id}/draft`, { draft: draft.value,base_revision:result.value.revision })
+    result.value.revision=saved.revision
     ElMessage.success('草稿已保存')
   } catch (e) { ElMessage.error(errorText(e)) }
 }
 
+async function showVersions(){try{versions.value=await api.get(base.value+'/reviews/'+result.value.id+'/revisions');versionsOpen.value=true}catch(e){ElMessage.error(errorText(e))}}
+async function restoreVersion(v:any){draft.value=v.draft;await saveDraft();versionsOpen.value=false}
+async function exportBib(){try{download('review-'+result.value.id+'.bib',await api.get(base.value+'/reviews/'+result.value.id+'/bibtex'),'text/plain;charset=utf-8')}catch(e){ElMessage.error(errorText(e))}}
+function insertSource(s:any){draft.value+='\n\n- '+s.excerpt+' ['+s.marker+']'}
 function exportDraft() { download(`review-${result.value.id}.md`, draft.value) }
 
 onMounted(async () => {
@@ -177,4 +188,7 @@ onMounted(async () => {
 .docs { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
 .draft { margin-top: 16px; }
 .draft h3 { margin: 0; }
+.review-editor-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+.review-sources{border-left:1px solid var(--line);padding:12px;max-height:850px;overflow:auto}
+@media(max-width:1000px){.review-editor-grid{grid-template-columns:1fr}.review-sources{border-left:0;border-top:1px solid var(--line);max-height:450px}}
 </style>

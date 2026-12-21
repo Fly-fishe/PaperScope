@@ -9,7 +9,7 @@
         </div>
       </div>
       <div class="row">
-        <span class="subtle">分块策略</span>
+        <el-button v-if="canEdit" @click="discoverOpen=true">DOI / 标题检索</el-button><span class="subtle">分块策略</span>
         <el-select :model-value="project.chunk_strategy" style="width: 170px" :disabled="project.my_role !== 'owner'"
                    @change="setStrategy">
           <el-option value="structural" label="结构感知自适应（改进）" />
@@ -43,7 +43,7 @@
         <el-select v-model="filters.year" placeholder="年份" clearable style="width: 110px">
           <el-option v-for="y in allYears" :key="y" :label="y" :value="y" />
         </el-select>
-        <el-select v-model="filters.status" placeholder="状态" clearable style="width: 110px">
+        <el-checkbox v-model="favoriteOnly">仅收藏</el-checkbox><el-select v-model="filters.status" placeholder="状态" clearable style="width: 110px">
           <el-option v-for="(s, key) in STATUS" :key="key" :label="s.text" :value="key" />
         </el-select>
       </div>
@@ -67,7 +67,7 @@
             <span class="subtle">{{ row.pages }} {{ UNIT[row.location_unit] }} · {{ row.chunks }} 块</span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="150">
+        <el-table-column label="状态" width="115">
           <template #default="{ row }">
             <el-tooltip v-if="row.status === 'failed'" :content="row.error_message || ''">
               <el-tag type="danger" size="small">失败：{{ row.error_code }}</el-tag>
@@ -75,9 +75,11 @@
             <el-tag v-else :type="STATUS[row.status]?.type" size="small">{{ STATUS[row.status]?.text }}</el-tag>
           </template>
         </el-table-column>
+        <el-table-column label="操作" width="108" fixed="right"><template #default="{row}"><button class="icon-action" :title="row.reading?.favorite?'取消收藏':'收藏'" @click.stop="toggleFavorite(row)">{{row.reading?.favorite?'★':'☆'}}</button><router-link :to="base+'/reader/'+row.id" @click.stop><el-button size="small" text>阅读</el-button></router-link></template></el-table-column>
       </el-table>
     </div>
 
+    <el-dialog v-model="discoverOpen" title="发现外部文献" width="min(700px,95vw)"><div class="row"><el-input v-model="discoverQuery" placeholder="输入 DOI 或论文标题" @keyup.enter="discover" style="flex:1"/><el-button type="primary" :loading="discoverBusy" @click="discover" :disabled="discoverQuery.trim().length<3">检索</el-button></div><p class="subtle">从 Crossref 查询元数据。导入为图谱与 Wiki 的外部论文节点，全文需另行上传。</p><div v-for="d in discovered" :key="d.doi" class="revision-card"><b>{{d.title}}</b><p class="subtle">{{d.authors}} · {{d.year||'未知年份'}} · {{d.venue}}</p><div class="row"><a :href="'https://doi.org/'+d.doi" target="_blank" rel="noopener noreferrer">{{d.doi}}</a><div class="spacer"/><el-button size="small" @click="addExternal(d)">加入知识库</el-button></div></div></el-dialog>
     <el-drawer v-model="drawer" :title="detail?.title" size="min(640px, 96vw)">
       <template v-if="detail">
         <el-form label-position="top" :disabled="!canEdit">
@@ -113,7 +115,7 @@
           </el-descriptions-item>
           <el-descriptions-item label="SHA-256" :span="2"><span class="mono">{{ detail.sha256 }}</span></el-descriptions-item>
         </el-descriptions>
-        <h4>索引任务</h4>
+        <div class="row" style="margin-top:16px"><router-link :to="base+'/reader/'+detail.id"><el-button type="primary">打开阅读器 ↗</el-button></router-link><router-link :to="base+'/graph'"><el-button>知识图谱</el-button></router-link></div><h4>索引任务</h4>
         <el-timeline>
           <el-timeline-item v-for="t in detail.tasks" :key="t.id" :timestamp="t.created_at"
                             :type="t.status === 'failed' ? 'danger' : t.status === 'completed' ? 'success' : 'warning'">
@@ -150,6 +152,9 @@ const docs = ref<any[]>([])
 const loading = ref(true)
 const error = ref('')
 const pending = ref<File[]>([])
+const discoverOpen=ref(false),discoverQuery=ref(''),discoverBusy=ref(false),discovered=ref<any[]>([])
+async function discover(){discoverBusy.value=true;try{discovered.value=await api.post(base.value+'/knowledge/discover',{query:discoverQuery.value})}catch(e){ElMessage.error(errorText(e))}finally{discoverBusy.value=false}}
+async function addExternal(d:any){try{await api.post(base.value+'/knowledge/external',d);ElMessage.success('已加入 Wiki 和知识图谱（元数据）')}catch(e){ElMessage.error(errorText(e))}}
 const uploading = ref(false)
 const rejected = ref<any[]>([])
 const filters = reactive({ q: '', tag: '', year: null as number | null, status: '' })
@@ -169,7 +174,10 @@ const summary = computed(() => ({
   pages: docs.value.reduce((n, d) => n + (d.pages || 0), 0),
   chunks: docs.value.reduce((n, d) => n + (d.chunks || 0), 0),
 }))
+const favoriteOnly=ref(false)
+async function toggleFavorite(d:any){try{d.reading=await api.put(base.value+'/reader/'+d.id+'/progress',{page:d.reading?.page||1,favorite:!d.reading?.favorite})}catch(e){ElMessage.error(errorText(e))}}
 const filtered = computed(() => docs.value.filter((d) =>
+  (!favoriteOnly.value||d.reading?.favorite) &&
   (!filters.q || `${d.title} ${d.authors}`.toLowerCase().includes(filters.q.toLowerCase()))
   && (!filters.tag || d.tags.includes(filters.tag)) && (!filters.year || d.year === filters.year)
   && (!filters.status || d.status === filters.status)))

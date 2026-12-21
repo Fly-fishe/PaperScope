@@ -41,6 +41,7 @@ def main() -> None:
         shot("01-projects")
 
         page.get_by_text("检索增强生成（RAG）文献库").first.click()
+        page.get_by_role("link",name="文献库",exact=True).click()
         expect(page.locator(".el-table__row")).to_have_count(14, timeout=60_000)
         expect(page.get_by_text("已索引").first).to_be_visible()
         shot("02-library")
@@ -103,6 +104,7 @@ def main() -> None:
         mobile = browser.new_page(viewport={"width": 390, "height": 844})
         mobile.goto(args.base + "/login")
         mobile.get_by_role("button", name="使用演示账号登录").click()
+        mobile.wait_for_url(args.base + "/")
         mobile.get_by_text("检索增强生成（RAG）文献库").first.click()
         mobile.locator(".tab", has_text="证据问答").click()
         mobile.wait_for_timeout(800)
