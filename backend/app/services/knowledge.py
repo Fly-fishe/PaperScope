@@ -14,7 +14,7 @@ import zipfile
 
 from .. import db
 from ..security import api_error
-from . import citations
+from . import citations, wiki_maintenance
 
 KINDS = ("paper", "topic", "method", "dataset", "claim", "metric", "note")
 RELATIONS = (
@@ -144,6 +144,7 @@ def sync_project(conn, project_id):
                 "DELETE FROM knowledge_edges WHERE source_id=? AND target_id=? AND origin='metadata' AND relation='ADDRESSES'",
                 (pid, tid),
             )
+    wiki_maintenance.refresh(conn, project_id)
     sync_reference_edges(conn, project_id, docs)
     sync_metadata_wiki(conn, project_id, docs)
     # Resolve user links when a page becomes available.
@@ -334,6 +335,7 @@ def save_page(conn, project_id, page_id, title, markdown, base_revision, author_
 
 def wiki_detail(conn, project_id, page_id):
     row = page(conn, project_id, page_id)
+    row["evidence_dependencies"] = wiki_maintenance.dependencies(conn, page_id)
     row["links"] = db.rows(
         conn,
         "SELECT l.label,l.target_page_id,w.title FROM wiki_links l LEFT JOIN wiki_pages w ON w.id=l.target_page_id WHERE l.source_page_id=? ORDER BY l.label",

@@ -16,16 +16,18 @@ from ..services import answer as answer_service
 from ..services import compare as compare_service
 from ..services import review as review_service
 from ..services.retrieval import Options, retrieve
+from ..services.semantic_retrieval import SemanticUnavailable
 
 router = APIRouter(prefix="/projects/{project_id}", tags=["analysis"])
 
 
 class SearchIn(BaseModel):
     query: str = Field(min_length=2, max_length=500)
-    method: Literal["bm25", "dense", "fixed", "dynamic", "wiki"] = "dynamic"
+    method: Literal["bm25", "dense", "fixed", "dynamic", "wiki", "evidence", "semantic", "evidence_semantic"] = "dynamic"
     k: int = Field(default=10, ge=1, le=50)
     document_ids: list[int] | None = None
     strategy: Literal["fixed", "structural"] | None = None
+    query_mode: Literal["auto","rules","llm"] = "auto"
 
 
 class AnswerIn(BaseModel):
@@ -34,6 +36,7 @@ class AnswerIn(BaseModel):
     conversation_id: int | None = None
     document_ids: list[int] | None = None
     fallback: bool = True
+    retrieval_method: Literal["dynamic", "wiki", "evidence", "evidence_semantic"] = "dynamic"
 
 
 class FeedbackIn(BaseModel):
@@ -68,15 +71,25 @@ def _record_run(conn, project_id, kind, config, metrics, elapsed_ms):
 @router.post("/search")
 def search(project_id: int, body: SearchIn, user: dict = Depends(current_user), conn: sqlite3.Connection = Depends(get_conn)):
     require_project(conn, user, project_id)
-    if body.method == "wiki":
+    if body.method in {"evidence", "evidence_semantic"}:
+        from ..services.evidence_search import search as evidence_search
+        try:
+            result = evidence_search(conn, project_id, body.query, k=body.k, document_ids=body.document_ids, strategy=body.strategy, query_mode=body.query_mode, base_method="semantic" if body.method=="evidence_semantic" else "dynamic")
+        except SemanticUnavailable as exc:
+            raise api_error(409,"semantic_unavailable",str(exc)) from exc
+    elif body.method == "wiki":
         from ..services.wiki_search import integrated_search
         result = integrated_search(conn, project_id, body.query, k=body.k, document_ids=body.document_ids)
     else:
-        result = retrieve(conn, project_id, body.query, Options(method=body.method, k=body.k, document_ids=body.document_ids,
-                                                               strategy=body.strategy))
+        try:
+            result = retrieve(conn, project_id, body.query, Options(method=body.method,k=body.k,document_ids=body.document_ids,strategy=body.strategy))
+        except SemanticUnavailable as exc:
+            raise api_error(409,"semantic_unavailable",str(exc)) from exc
     config = {"method":body.method,"strategy":result["strategy"],"alpha":result["alpha"]}
     if body.method=="wiki":
         config.update({"wiki_revisions":[{"id":w["id"],"revision":w["revision"]} for w in result["wiki_results"]],"expanded_query":result["expanded_query"],"weights":[0.7,0.3],"candidate_status":"exploratory"})
+    if body.method in {"evidence","evidence_semantic"}:
+        config.update({"candidate_status":"exploratory", "evidence_trace": result["evidence_trace"]})
     _record_run(conn, project_id, "search", config, {"results": len(result["results"]), "duplicate_ratio": result["duplicate_ratio"]}, result["elapsed_ms"])
     return result
 
@@ -88,7 +101,17 @@ def ask(project_id: int, body: AnswerIn, user: dict = Depends(current_user), con
             conn, "SELECT id FROM conversations WHERE id = ? AND project_id = ? AND user_id = ?",
             (body.conversation_id, project_id, user["id"])):
         raise api_error(404, "conversation_not_found", "Conversation not found.")
-    result = answer_service.answer(conn, project_id, body.question, body.engine, body.document_ids, body.fallback)
+    retrieved = None
+    if body.retrieval_method in {"evidence","evidence_semantic"}:
+        from ..services.evidence_search import search as evidence_search
+        try:
+            retrieved = evidence_search(conn, project_id, body.question, k=answer_service.CANDIDATE_CHUNKS, document_ids=body.document_ids, query_mode="llm" if body.engine=="llm" else "auto",base_method="semantic" if body.retrieval_method=="evidence_semantic" else "dynamic")
+        except SemanticUnavailable as exc:
+            raise api_error(409,"semantic_unavailable",str(exc)) from exc
+    elif body.retrieval_method == "wiki":
+        from ..services.wiki_search import integrated_search
+        retrieved = integrated_search(conn, project_id, body.question, k=answer_service.CANDIDATE_CHUNKS, document_ids=body.document_ids)
+    result = answer_service.answer(conn, project_id, body.question, body.engine, body.document_ids, body.fallback, retrieval_override=retrieved)
     ids = answer_service.persist(conn, project_id, user["id"], body.conversation_id, result)
     _record_run(conn, project_id, "answer", result["config"],
                 {"status": result["status"], "citations": len(result["citations"]),

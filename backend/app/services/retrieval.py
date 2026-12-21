@@ -23,7 +23,7 @@ from ..algorithms import query as query_rules
 from ..algorithms.text import terms, words
 from .ingest import vector_model
 
-METHODS = ("bm25", "dense", "fixed", "dynamic")
+METHODS = ("bm25", "dense", "fixed", "dynamic", "semantic")
 RRF_K = 10
 POOL = 150
 SECTION_PRIOR = {"abstract": 1.0, "introduction": 0.8, "conclusion": 0.8, "method": 0.65, "results": 0.65,
@@ -54,7 +54,9 @@ def _fts_query(text: str) -> str:
 
 def _filters(options: Options) -> tuple[str, list]:
     clauses, params = [], []
-    if options.document_ids:
+    if options.document_ids == []:
+        clauses.append("0")
+    elif options.document_ids:
         clauses.append(f"c.document_id IN ({','.join('?' * len(options.document_ids))})")
         params.extend(options.document_ids)
     if options.exclude_references:
@@ -127,6 +129,9 @@ def project_strategy(conn: sqlite3.Connection, project_id: int) -> str:
 
 def retrieve(conn: sqlite3.Connection, project_id: int, question: str, options: Options | None = None) -> dict:
     options = options or Options()
+    if options.method == "semantic":
+        from .semantic_retrieval import retrieve as semantic_retrieve
+        return semantic_retrieve(conn, project_id, question, options)
     if options.method not in METHODS:
         raise ValueError(f"Unknown retrieval method {options.method}")
     started = time.perf_counter()

@@ -3,26 +3,27 @@
     <div class="view-heading"><div><h1>知识检索</h1><p>从 Wiki 概念发现关联论文，再回到原文证据。</p></div><el-button @click="router.push(base+'/graph')">探索知识图谱 ↗</el-button></div>
     <section class="search-command">
       <div class="search-field"><el-icon><Search/></el-icon><input v-model="query" placeholder="输入问题，例如 How can the storage footprint of token-level vectors be shrunk?" @keydown.enter="search"/><el-button type="primary" :loading="busy" :disabled="query.trim().length<2" @click="search">检索</el-button></div>
-      <div class="row search-modes"><el-select v-model="method" style="width:210px"><el-option v-for="m in methods" :key="m" :value="m" :label="name(m)"/></el-select><el-checkbox v-model="compareAll">四种方法并排对比</el-checkbox><span class="spacer"/><span class="subtle" v-if="results[0]">{{results[0].elapsed_ms}} ms · {{results[0].results.length}} 条原文证据</span></div>
+      <div class="row search-modes"><el-select v-model="method" style="width:210px"><el-option v-for="m in methods" :key="m" :value="m" :label="name(m)"/></el-select><el-checkbox v-model="compareAll">基线并排对比</el-checkbox><span class="spacer"/><span class="subtle" v-if="results[0]">{{results[0].elapsed_ms}} ms · {{results[0].results.length}} 条原文证据</span></div>
     </section>
     <el-alert v-if="error" :title="error" type="error" show-icon style="margin:12px 0"/>
     <div v-if="!results.length&&!busy" class="discovery-empty"><el-icon><Search/></el-icon><h2>开始一次知识探索</h2><p>检索 Wiki 正文、关联节点及原始文献。将核验的证据提交为更新建议，审核后进入下一次检索。</p></div>
-    <div v-if="results.length" class="discovery-grid" :class="{ 'baseline-only':compareAll||method!=='wiki' }">
+    <div v-if="results.length" class="discovery-grid" :class="{ 'baseline-only':compareAll||!wikiMode }">
       <section class="discovery-results">
         <div v-if="wikiMode" class="search-flow"><span>Wiki 命中 {{wiki.length}}</span><i>→</i><span>图谱候选 {{scope?.document_ids?.length||0}} 篇</span><i>→</i><span>原文证据 {{results[0].results.length}}</span></div>
+        <section v-if="!compareAll&&results[0]?.evidence_trace" class="search-command" style="margin-bottom:12px"><div class="section-head"><h2>证据需求与检索预算</h2><span class="subtle">开发阶段 · 启发式匹配</span></div><div class="row"><el-tag effect="plain">{{results[0].evidence_trace.expanded?'已扩展图谱':'直接检索'}}</el-tag><el-tag effect="plain">预计 token {{results[0].evidence_trace.estimated_tokens}} / {{results[0].evidence_trace.token_budget}}</el-tag></div><div v-for="s in results[0].evidence_trace.requirements" :key="s.id" style="margin:8px 0"><div class="row"><span class="subtle">{{s.kind==='topic'?'主题需求':s.text}}</span><span class="spacer"/><span class="subtle">{{Math.round(100*(results[0].evidence_trace.final_coverage[s.id]||0))}}%</span></div><el-progress :percentage="Math.round(100*(results[0].evidence_trace.final_coverage[s.id]||0))" :show-text="false" :stroke-width="5"/></div></section>
         <div v-for="r in results" :key="r.method" class="search-result-list">
-          <div class="section-head"><h2>{{wikiMode?'论文原文与证据':name(r.method)}}</h2><span class="subtle">{{r.results.length}} 条</span></div>
+          <div class="section-head"><h2>{{wikiMode&&!compareAll?'论文原文与证据':name(r.method)}}</h2><span class="subtle">{{r.results.length}} 条</span></div>
           <div v-if="!r.results.length" class="empty">没有匹配的原文证据</div>
           <article v-for="hit in r.results" :key="hit.chunk_id" class="hit search-hit">
             <div class="row"><span class="paper-number">{{String(hit.rank).padStart(2,'0')}}</span><span class="source-type">论文原文</span><span class="spacer"/><span class="subtle">第 {{hit.page}} 页 · {{SECTION[hit.section]||hit.section}}</span></div>
             <button class="hit-title" @click="open(hit)">{{hit.title}}</button>
             <p class="excerpt-text">{{hit.text}}</p>
-            <div class="row"><span v-if="hit.retrieval_sources?.includes('verified_anchor')" class="knowledge-chip">已核验关联证据</span><span v-else-if="hit.retrieval_sources?.includes('wiki_graph')" class="knowledge-chip">Wiki 图谱扩展</span><span class="subtle">检索分 {{hit.final_score.toFixed(3)}}</span><span class="spacer"/><el-button size="small" text @click="open(hit)">原文页 ↗</el-button><el-button size="small" text @click="read(hit)">阅读器 ↗</el-button><el-button v-if="canEdit" size="small" type="primary" plain @click="propose(hit)">补充 Wiki</el-button><el-button v-if="canEdit&&modelReady" size="small" text @click="extractKnowledge(hit)">AI 抽取知识</el-button></div>
+            <div class="row"><span v-if="hit.retrieval_sources?.includes('verified_anchor')" class="knowledge-chip">已核验关联证据</span><span v-else-if="hit.retrieval_sources?.includes('wiki_graph')" class="knowledge-chip">Wiki 图谱扩展</span><span class="subtle">检索分 {{hit.final_score.toFixed(3)}}</span><span v-if="hit.graph_path?.length" class="subtle">关联路径 {{hit.graph_path.length}} 跳</span><span class="spacer"/><el-button size="small" text @click="open(hit)">原文页 ↗</el-button><el-button size="small" text @click="read(hit)">阅读器 ↗</el-button><el-button v-if="canEdit" size="small" type="primary" plain @click="propose(hit)">补充 Wiki</el-button><el-button v-if="canEdit&&modelReady" size="small" text @click="extractKnowledge(hit)">AI 抽取知识</el-button></div>
           </article>
         </div>
         <el-collapse v-if="results[0]?.plan" class="query-analysis"><el-collapse-item title="检索策略与候选解释" name="plan"><div class="row"><el-tag>{{QTYPE[plan.qtype]}}</el-tag><el-tag effect="plain">α {{results[0].alpha}}</el-tag><el-tag effect="plain">候选 {{results[0].pool_size}}</el-tag></div><p v-if="wikiMode" class="subtle">{{results[0].expanded_query}}</p><ul class="subtle"><li v-for="r in plan.reasons" :key="r">{{r}}</li></ul></el-collapse-item></el-collapse>
       </section>
-      <aside v-if="wikiMode" class="knowledge-side">
+      <aside v-if="wikiMode&&!compareAll" class="knowledge-side">
         <div class="section-head" style="margin:0 0 10px"><h2>知识更新队列 · {{pending.length}}</h2><el-button size="small" text @click="loadProposals">刷新</el-button></div>
         <article v-for="p in pending" :key="p.id" class="wiki-hit pending-card"><b>{{p.payload.title}}</b><p>{{p.evidence?.excerpt}}</p><span class="subtle">{{p.evidence?.document_title}} · 第 {{p.evidence?.page}} 页</span><div class="row" v-if="canEdit"><el-button size="small" @click="decide(p,false)">拒绝</el-button><el-button size="small" type="primary" @click="decide(p,true)">审核并更新</el-button></div></article>
         <div v-if="!pending.length" class="muted-box">没有待审核的检索证据。补充 Wiki 后会在此出现。</div>
@@ -45,17 +46,17 @@ import SourceViewer,{type SourceTarget} from '../components/SourceViewer.vue'
 import {api,errorText} from '../api'
 import {METHOD,QTYPE,SECTION} from '../labels'
 const props=defineProps<{project:any}>(),router=useRouter(),route=useRoute(),base=computed(()=>'/projects/'+props.project.id)
-const canEdit=computed(()=>props.project.my_role!=='viewer'),baselines=['dynamic','fixed','dense','bm25'],methods=['wiki',...baselines]
-const query=ref(String(route.query.q||'')),method=ref('wiki'),compareAll=ref(false),busy=ref(false),error=ref(''),results=ref<any[]>([]),source=ref<SourceTarget|null>(null)
-const wikiMode=computed(()=>results.value[0]?.method==='wiki'),wiki=computed(()=>results.value[0]?.wiki_results||[]),scope=computed(()=>results.value[0]?.graph_scope),plan=computed(()=>results.value[0]?.plan)
+const canEdit=computed(()=>props.project.my_role!=='viewer'),baselines=['dynamic','fixed','dense','bm25'],semanticReady=ref(false),methods=computed(()=>['evidence',...(semanticReady.value?['evidence_semantic','semantic']:[]),'wiki',...baselines])
+const query=ref(String(route.query.q||'')),method=ref('evidence'),compareAll=ref(false),busy=ref(false),error=ref(''),results=ref<any[]>([]),source=ref<SourceTarget|null>(null)
+const wikiMode=computed(()=>['wiki','evidence','evidence_semantic'].includes(results.value[0]?.method)),wiki=computed(()=>results.value[0]?.wiki_results||[]),scope=computed(()=>results.value[0]?.graph_scope),plan=computed(()=>results.value[0]?.plan)
 const modelReady=ref(false)
-api.get(base.value+'/knowledge/status').then((s:any)=>modelReady.value=!!s.model).catch(()=>{})
+api.get(base.value+'/knowledge/status').then((s:any)=>{modelReady.value=!!s.model;semanticReady.value=!!s.semantic}).catch(()=>{})
 async function extractKnowledge(hit:any){try{await api.post(base.value+'/knowledge/ingest',{document_ids:[hit.document_id]});ElMessage.success('已提交知识抽取任务，请在图谱研究助手审核');router.push({path:base.value+'/research',query:{tab:'knowledge'}})}catch(e){ElMessage.error(errorText(e))}}
 const pending=ref<any[]>([]),pages=ref<any[]>([]),proposalOpen=ref(false),chosenHit=ref<any>(),targetPage=ref<number|null>(null),note=ref('')
 const cleanSnippet=(s:string)=>s.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,'$2').replace(/^#+\s*/gm,'').replace(/\n+/g,' ').trim()
-const name=(m:string)=>m==='wiki'?'Wiki + 图谱 + 文献融合':METHOD[m]||m
+const name=(m:string)=>m==='evidence_semantic'?'语义证据融合（实验）':m==='semantic'?'BGE + 语义重排':m==='evidence'?'证据覆盖融合（实验）':m==='wiki'?'原 Wiki 图谱融合':METHOD[m]||m
 const kind=(k:string)=>({paper:'论文',topic:'主题',method:'方法',dataset:'数据集',claim:'主张',metric:'指标',note:'笔记'} as Record<string,string>)[k]||k
-async function search(){if(query.value.trim().length<2)return;busy.value=true;error.value='';try{const chosen=compareAll.value?baselines:[method.value];results.value=await Promise.all(chosen.map(m=>api.post(base.value+'/search',{query:query.value,method:m,k:10})));if(wikiMode.value)await loadProposals()}catch(e){error.value=errorText(e)}finally{busy.value=false}}
+async function search(){if(query.value.trim().length<2)return;busy.value=true;error.value='';try{const chosen=compareAll.value?methods.value:[method.value];results.value=await Promise.all(chosen.map(m=>api.post(base.value+'/search',{query:query.value,method:m,k:10})));if(wikiMode.value)await loadProposals()}catch(e){error.value=errorText(e)}finally{busy.value=false}}
 function open(hit:any){source.value={projectId:props.project.id,documentId:hit.document_id,page:hit.page,charStart:hit.char_start,charEnd:hit.char_end,title:hit.title,fileType:hit.file_type,locationUnit:hit.location_unit}}
 function read(hit:any){router.push({path:base.value+'/reader/'+hit.document_id,query:{page:hit.page,text:hit.text}})}
 async function loadProposals(){try{const all=await api.get(base.value+'/knowledge/proposals');pending.value=all.filter((p:any)=>p.kind==='wiki_evidence'&&p.state==='pending')}catch(e){ElMessage.error(errorText(e))}}

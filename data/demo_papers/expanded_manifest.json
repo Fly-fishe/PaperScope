@@ -1,0 +1,377 @@
+[
+  {
+    "key": "acl-2025.naacl-long.449",
+    "file": "acl-2025.naacl-long.449.pdf",
+    "title": "Knowledge Graph-Guided Retrieval Augmented Generation",
+    "authors": "Xiangrong Zhu, Yuexiang Xie, Yi Liu, Yaliang Li, Wei Hu",
+    "year": 2025,
+    "venue": "ACL Anthology",
+    "url": "https://aclanthology.org/2025.naacl-long.449/",
+    "pdf_url": "https://aclanthology.org/2025.naacl-long.449.pdf",
+    "tags": [
+      "Graph RAG",
+      "Evidence retrieval"
+    ],
+    "sha256": "b0456bdb5080d60db357a5f5aedbd7fe2518dd9ae861fce31babe089c0d9ddc2"
+  },
+  {
+    "key": "acl-2025.findings-emnlp.568",
+    "file": "acl-2025.findings-emnlp.568.pdf",
+    "title": "LightRAG: Simple and Fast Retrieval-Augmented Generation",
+    "authors": "Zirui Guo, Lianghao Xia, Yanhua Yu, Tu Ao, Chao Huang",
+    "year": 2025,
+    "venue": "ACL Anthology",
+    "url": "https://aclanthology.org/2025.findings-emnlp.568/",
+    "pdf_url": "https://aclanthology.org/2025.findings-emnlp.568.pdf",
+    "tags": [
+      "Graph RAG",
+      "Incremental retrieval"
+    ],
+    "sha256": "cdd04718353c5b59c94c0ff810af25c16e7b6c2af390532d8172cb2901f584a7"
+  },
+  {
+    "key": "acl-2024.findings-acl.137",
+    "file": "acl-2024.findings-acl.137.pdf",
+    "title": "M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation",
+    "authors": "Jianlyu Chen, Shitao Xiao, Peitian Zhang, Kun Luo, Defu Lian, Zheng Liu",
+    "year": 2024,
+    "venue": "ACL Anthology",
+    "url": "https://aclanthology.org/2024.findings-acl.137/",
+    "pdf_url": "https://aclanthology.org/2024.findings-acl.137.pdf",
+    "tags": [
+      "Dense retrieval",
+      "Multilingual retrieval"
+    ],
+    "sha256": "b16708f475d64bcace839d7af7556a034bd35b066df6f80b84586a7aa474cbf8"
+  },
+  {
+    "key": "acl-2021.naacl-main.365",
+    "file": "acl-2021.naacl-main.365.pdf",
+    "title": "A Dataset of Information-Seeking Questions and Answers Anchored in Research Papers",
+    "authors": "Pradeep Dasigi, Kyle Lo, Iz Beltagy, Arman Cohan, Noah A. Smith, Matt Gardner",
+    "year": 2021,
+    "venue": "ACL Anthology",
+    "url": "https://aclanthology.org/2021.naacl-main.365/",
+    "pdf_url": "https://aclanthology.org/2021.naacl-main.365.pdf",
+    "tags": [
+      "Scientific QA",
+      "Evidence retrieval"
+    ],
+    "sha256": "b15b4378988ed4e553dd312eaf334411abcf1fb28c53b846d360435eb55cd193"
+  },
+  {
+    "key": "acl-2020.emnlp-main.609",
+    "file": "acl-2020.emnlp-main.609.pdf",
+    "title": "Fact or Fiction: Verifying Scientific Claims",
+    "authors": "David Wadden, Shanchuan Lin, Kyle Lo, Lucy Lu Wang, Madeleine van Zuylen, Arman Cohan, Hannaneh Hajishirzi",
+    "year": 2020,
+    "venue": "ACL Anthology",
+    "url": "https://aclanthology.org/2020.emnlp-main.609/",
+    "pdf_url": "https://aclanthology.org/2020.emnlp-main.609.pdf",
+    "tags": [
+      "Scientific QA",
+      "Fact verification"
+    ],
+    "sha256": "e51a1fab569f2dcb00f7806fe95094e25a34c027140709725d3d05b7a0af9ac7"
+  },
+  {
+    "key": "acl-2022.findings-emnlp.347",
+    "file": "acl-2022.findings-emnlp.347.pdf",
+    "title": "SciFact-Open: Towards open-domain scientific claim verification",
+    "authors": "David Wadden, Kyle Lo, Bailey Kuehl, Arman Cohan, Iz Beltagy, Lucy Lu Wang, Hannaneh Hajishirzi",
+    "year": 2022,
+    "venue": "ACL Anthology",
+    "url": "https://aclanthology.org/2022.findings-emnlp.347/",
+    "pdf_url": "https://aclanthology.org/2022.findings-emnlp.347.pdf",
+    "tags": [
+      "Scientific QA",
+      "Fact verification"
+    ],
+    "sha256": "dedc957c7a3696620b2682fe1fa4cc2e3703204ee1f4e4d4ca4475ada0a04a85"
+  },
+  {
+    "key": "acl-2020.bionlp-1.13",
+    "file": "acl-2020.bionlp-1.13.pdf",
+    "title": "Evidence Inference 2.0: More Data, Better Models",
+    "authors": "Jay DeYoung, Eric Lehman, Benjamin Nye, Iain Marshall, Byron C. Wallace",
+    "year": 2020,
+    "venue": "ACL Anthology",
+    "url": "https://aclanthology.org/2020.bionlp-1.13/",
+    "pdf_url": "https://aclanthology.org/2020.bionlp-1.13.pdf",
+    "tags": [
+      "Scientific QA",
+      "Evidence inference"
+    ],
+    "sha256": "449e43a23608681252a681a0a34c8eddfbfe1dcaf32d23e58e441feb873212e8"
+  },
+  {
+    "key": "acl-2021.eacl-main.234",
+    "file": "acl-2021.eacl-main.234.pdf",
+    "title": "Complementary Evidence Identification in Open-Domain Question Answering",
+    "authors": "Xiangyang Mou, Mo Yu, Shiyu Chang, Yufei Feng, Li Zhang, Hui Su",
+    "year": 2021,
+    "venue": "ACL Anthology",
+    "url": "https://aclanthology.org/2021.eacl-main.234/",
+    "pdf_url": "https://aclanthology.org/2021.eacl-main.234.pdf",
+    "tags": [
+      "Evidence retrieval",
+      "Multi-hop QA"
+    ],
+    "sha256": "c827bb4405aaaa1129294f5a6cdf2029f5a3c7e8b28bc5ab07b65769ce48d412"
+  },
+  {
+    "key": "acl-2025.naacl-long.22",
+    "file": "acl-2025.naacl-long.22.pdf",
+    "title": "PeerQA: A Scientific Question Answering Dataset from Peer Reviews",
+    "authors": "Tim Baumgärtner, Ted Briscoe, Iryna Gurevych",
+    "year": 2025,
+    "venue": "ACL Anthology",
+    "url": "https://aclanthology.org/2025.naacl-long.22/",
+    "pdf_url": "https://aclanthology.org/2025.naacl-long.22.pdf",
+    "tags": [
+      "Scientific QA",
+      "Evidence retrieval"
+    ],
+    "sha256": "6411ca22eddefba163476414dfa9cde203116359dd78f24eabead9e0f2235d2f"
+  },
+  {
+    "key": "acl-2026.groundlm-1.81",
+    "file": "acl-2026.groundlm-1.81.pdf",
+    "title": "LitTraceQA: A Benchmark for Multi-Stage Grounding and Verification in Scientific Question Answering",
+    "authors": "Xuye Liu, Yimu Wang, Peng Shi, Bo Xue, Xiangrui Ke, Songcheng Cai, Yee Man Choi, Di Wu, Freda Shi, Krzysztof Czarnecki",
+    "year": 2026,
+    "venue": "ACL Anthology",
+    "url": "https://aclanthology.org/2026.groundlm-1.81/",
+    "pdf_url": "https://aclanthology.org/2026.groundlm-1.81.pdf",
+    "tags": [
+      "Scientific QA",
+      "Evidence retrieval"
+    ],
+    "sha256": "9340a6d2cd19d4b093d164c353236b9cd6bd6eee838b02c9d2670f56a1947aed"
+  },
+  {
+    "key": "arxiv-2404.16130",
+    "file": "arxiv-2404.16130.pdf",
+    "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+    "authors": "Edge, Darren, Trinh, Ha, Cheng, Newman, Bradley, Joshua, Chao, Alex, Mody, Apurva, Truitt, Steven, Metropolitansky, Dasha, Ness, Robert Osazuwa, Larson, Jonathan",
+    "year": 2024,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2404.16130",
+    "pdf_url": "https://arxiv.org/pdf/2404.16130",
+    "tags": [
+      "Graph RAG",
+      "Retrieval augmented generation"
+    ],
+    "sha256": "730f1a9f38d16689900969a3eeeb1b31e45eda1dcc1f37a043afa90aff76c867"
+  },
+  {
+    "key": "arxiv-2403.14403",
+    "file": "arxiv-2403.14403.pdf",
+    "title": "Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity",
+    "authors": "Jeong, Soyeong, Baek, Jinheon, Cho, Sukmin, Hwang, Sung Ju, Park, Jong C.",
+    "year": 2024,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2403.14403",
+    "pdf_url": "https://arxiv.org/pdf/2403.14403",
+    "tags": [
+      "Adaptive retrieval",
+      "Retrieval augmented generation"
+    ],
+    "sha256": "12d262c682626c26a98bdafc7ec5dc6af3fae8247d26d4f2c712b1599dafce62"
+  },
+  {
+    "key": "arxiv-2401.18059",
+    "file": "arxiv-2401.18059.pdf",
+    "title": "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval",
+    "authors": "Sarthi, Parth, Abdullah, Salman, Tuli, Aditi, Khanna, Shubh, Goldie, Anna, Manning, Christopher D.",
+    "year": 2024,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2401.18059",
+    "pdf_url": "https://arxiv.org/pdf/2401.18059",
+    "tags": [
+      "Hierarchical retrieval",
+      "Retrieval augmented generation"
+    ],
+    "sha256": "01319e2e6e6ecfd504ee1bbda41d023f9e060bd3505ab3c161baa1d6d696cf75"
+  },
+  {
+    "key": "arxiv-2005.11401",
+    "file": "arxiv-2005.11401.pdf",
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "authors": "Lewis, Patrick, Perez, Ethan, Piktus, Aleksandra, Petroni, Fabio, Karpukhin, Vladimir, Goyal, Naman, Küttler, Heinrich, Lewis, Mike, Yih, Wen-tau, Rocktäschel, Tim, Riedel, Sebastian, Kiela, Douwe",
+    "year": 2020,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2005.11401",
+    "pdf_url": "https://arxiv.org/pdf/2005.11401",
+    "tags": [
+      "Retrieval augmented generation",
+      "Question answering"
+    ],
+    "sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233"
+  },
+  {
+    "key": "arxiv-2109.01652",
+    "file": "arxiv-2109.01652.pdf",
+    "title": "Finetuned Language Models Are Zero-Shot Learners",
+    "authors": "Wei, Jason, Bosma, Maarten, Zhao, Vincent Y., Guu, Kelvin, Yu, Adams Wei, Lester, Brian, Du, Nan, Dai, Andrew M., Le, Quoc V.",
+    "year": 2021,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2109.01652",
+    "pdf_url": "https://arxiv.org/pdf/2109.01652",
+    "tags": [
+      "Dense retrieval",
+      "Generalization"
+    ],
+    "sha256": "7126b83c5590b9eb4b6e6027446cb88c0aeff132e47d88e9407982b1f7fad044"
+  },
+  {
+    "key": "arxiv-2112.09118",
+    "file": "arxiv-2112.09118.pdf",
+    "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+    "authors": "Izacard, Gautier, Caron, Mathilde, Hosseini, Lucas, Riedel, Sebastian, Bojanowski, Piotr, Joulin, Armand, Grave, Edouard",
+    "year": 2021,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2112.09118",
+    "pdf_url": "https://arxiv.org/pdf/2112.09118",
+    "tags": [
+      "Dense retrieval",
+      "Retriever training"
+    ],
+    "sha256": "7407131fd633561d8eab8701e43ca81061960b6642ae180eb86a3f367b2b8408"
+  },
+  {
+    "key": "arxiv-2004.12832",
+    "file": "arxiv-2004.12832.pdf",
+    "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+    "authors": "Khattab, Omar, Zaharia, Matei",
+    "year": 2020,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2004.12832",
+    "pdf_url": "https://arxiv.org/pdf/2004.12832",
+    "tags": [
+      "Late interaction",
+      "Dense retrieval"
+    ],
+    "sha256": "2e487d9b96e3c2e5e286d843e98a066adc0442faa3a6e8ddbd1771221bf9ae14"
+  },
+  {
+    "key": "arxiv-2310.11511",
+    "file": "arxiv-2310.11511.pdf",
+    "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+    "authors": "Asai, Akari, Wu, Zeqiu, Wang, Yizhong, Sil, Avirup, Hajishirzi, Hannaneh",
+    "year": 2023,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2310.11511",
+    "pdf_url": "https://arxiv.org/pdf/2310.11511",
+    "tags": [
+      "Adaptive retrieval",
+      "Retrieval augmented generation"
+    ],
+    "sha256": "d9eaa1398abac0df67a9d0933a5bf8b6d9d83d2e72da2a486073cd842dd52978"
+  },
+  {
+    "key": "arxiv-2401.15884",
+    "file": "arxiv-2401.15884.pdf",
+    "title": "Corrective Retrieval Augmented Generation",
+    "authors": "Yan, Shi-Qi, Gu, Jia-Chen, Zhu, Yun, Ling, Zhen-Hua",
+    "year": 2024,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2401.15884",
+    "pdf_url": "https://arxiv.org/pdf/2401.15884",
+    "tags": [
+      "Adaptive retrieval",
+      "Retrieval augmented generation"
+    ],
+    "sha256": "975aa1fd3c1b603126e93ff99d6504858b61301bf1d34c9df88ebe53a0b026cb"
+  },
+  {
+    "key": "arxiv-2405.14831",
+    "file": "arxiv-2405.14831.pdf",
+    "title": "HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models",
+    "authors": "Gutiérrez, Bernal Jiménez, Shu, Yiheng, Gu, Yu, Yasunaga, Michihiro, Su, Yu",
+    "year": 2024,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2405.14831",
+    "pdf_url": "https://arxiv.org/pdf/2405.14831",
+    "tags": [
+      "Graph RAG",
+      "Multi-hop QA"
+    ],
+    "sha256": "14671c78fc7de99d83bb9e52e2d5b335d4756066925e67df1a25c0e272133aad"
+  },
+  {
+    "key": "arxiv-2502.14802",
+    "file": "arxiv-2502.14802.pdf",
+    "title": "From RAG to Memory: Non-Parametric Continual Learning for Large Language Models",
+    "authors": "Gutiérrez, Bernal Jiménez, Shu, Yiheng, Qi, Weijian, Zhou, Sizhe, Su, Yu",
+    "year": 2025,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2502.14802",
+    "pdf_url": "https://arxiv.org/pdf/2502.14802",
+    "tags": [
+      "Graph RAG",
+      "Multi-hop QA"
+    ],
+    "sha256": "c99d6031e876278444e3d11eaadac166571b62da071fe8d7a4e9ddb6f290342f"
+  },
+  {
+    "key": "arxiv-2409.13740",
+    "file": "arxiv-2409.13740.pdf",
+    "title": "Language agents achieve superhuman synthesis of scientific knowledge",
+    "authors": "Skarlinski, Michael D., Cox, Sam, Laurent, Jon M., Braza, James D., Hinks, Michaela, Hammerling, Michael J., Ponnapati, Manvitha, Rodriques, Samuel G., White, Andrew D.",
+    "year": 2024,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2409.13740",
+    "pdf_url": "https://arxiv.org/pdf/2409.13740",
+    "tags": [
+      "Scientific QA",
+      "Evidence retrieval"
+    ],
+    "sha256": "7d45adf85d98a9a2f4e619f4f6c0e380c8ad842d678d50497ab5a20b6ae79f9c"
+  },
+  {
+    "key": "arxiv-2408.08921",
+    "file": "arxiv-2408.08921.pdf",
+    "title": "Graph Retrieval-Augmented Generation: A Survey",
+    "authors": "Peng, Boci, Zhu, Yun, Liu, Yongchao, Bo, Xiaohe, Shi, Haizhou, Hong, Chuntao, Zhang, Yan, Tang, Siliang",
+    "year": 2024,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2408.08921",
+    "pdf_url": "https://arxiv.org/pdf/2408.08921",
+    "tags": [
+      "Graph RAG",
+      "Survey"
+    ],
+    "sha256": "345fa9030560d7f9ec1f97e8a847ea0e5b361f97c630a927ba017c7906b6b533"
+  },
+  {
+    "key": "arxiv-2411.14199",
+    "file": "arxiv-2411.14199.pdf",
+    "title": "OpenScholar: Synthesizing Scientific Literature with Retrieval-augmented LMs",
+    "authors": "Asai, Akari, He, Jacqueline, Shao, Rulin, Shi, Weijia, Singh, Amanpreet, Chang, Joseph Chee, Lo, Kyle, Soldaini, Luca, Feldman, Sergey, D'arcy, Mike, Wadden, David, Latzke, Matt, Tian, Minyang, Ji, Pan, Liu, Shengyan, Tong, Hao, Wu, Bohao, Xiong, Yanyu, Zettlemoyer, Luke, Neubig, Graham, Weld, Dan, Downey, Doug, Yih, Wen-tau, Koh, Pang Wei, Hajishirzi, Hannaneh",
+    "year": 2024,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2411.14199",
+    "pdf_url": "https://arxiv.org/pdf/2411.14199",
+    "tags": [
+      "Scientific QA",
+      "Evidence retrieval"
+    ],
+    "sha256": "26a976b9ec342c2b52f940dca68cc017a9bbbf5bef7b436e97233ab72f1a0989"
+  },
+  {
+    "key": "arxiv-2407.01219",
+    "file": "arxiv-2407.01219.pdf",
+    "title": "Searching for Best Practices in Retrieval-Augmented Generation",
+    "authors": "Wang, Xiaohua, Wang, Zhenghua, Gao, Xuan, Zhang, Feiran, Wu, Yixin, Xu, Zhibo, Shi, Tianyuan, Wang, Zhengyuan, Li, Shizheng, Qian, Qi, Yin, Ruicheng, Lv, Changze, Zheng, Xiaoqing, Huang, Xuanjing",
+    "year": 2024,
+    "venue": "arXiv",
+    "url": "https://arxiv.org/abs/2407.01219",
+    "pdf_url": "https://arxiv.org/pdf/2407.01219",
+    "tags": [
+      "Retrieval augmented generation",
+      "Evaluation"
+    ],
+    "sha256": "f39143713115935afbe8620a47261dc6ae37a80a88c236dfa3d15d97e7abb1fb"
+  }
+]

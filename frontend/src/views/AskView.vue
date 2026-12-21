@@ -13,6 +13,8 @@
         <el-option value="llm" :label="`大模型${system?.engines.llm ? '（' + system.llm_model + '）' : '（未配置）'}`" :disabled="!system?.engines.llm" />
         <el-option value="paperqa" :label="`PaperQA2${system?.engines.paperqa ? '' : '（未配置）'}`" :disabled="!system?.engines.paperqa" />
       </el-select>
+      <h3>检索方法</h3>
+      <el-select v-model="retrievalMethod" style="width:100%"><el-option value="evidence" label="证据覆盖融合（实验）"/><el-option v-if="semanticReady" value="evidence_semantic" label="BGE 语义证据融合"/><el-option value="dynamic" label="原始动态检索"/><el-option value="wiki" label="原 Wiki 图谱融合"/></el-select>
       <h3>历史会话</h3>
       <div v-if="!conversations.length" class="subtle">暂无历史</div>
       <div v-for="c in conversations" :key="c.id" class="history" :class="{ active: c.id === conversationId }" @click="openConversation(c.id)">
@@ -168,6 +170,7 @@ const question = ref('')
 const busy = ref(false)
 const scope = ref<number[]>([])
 const engine = ref('extractive')
+const retrievalMethod = ref('evidence'), semanticReady=ref(false)
 const system = ref<any>(null)
 const current = ref<any>(null)
 const activeMarker = ref<number | null>(null)
@@ -223,7 +226,7 @@ async function run(index: number) {
   thread.value?.scrollTo({ top: thread.value.scrollHeight, behavior: 'smooth' })
   try {
     const answer = await api.post(`${base.value}/answers`, {
-      question: turn.question, engine: engine.value, conversation_id: conversationId.value,
+      question: turn.question, engine: engine.value, retrieval_method: retrievalMethod.value, conversation_id: conversationId.value,
       document_ids: scope.value.length ? scope.value : null,
     })
     turn.answer = { ...answer, favorite: false, feedback: null }
@@ -312,7 +315,8 @@ async function exportAnswer(answer: any) {
 
 onMounted(async () => {
   loadSide()
-  try { system.value = await api.get('/system') } catch { system.value = null }
+  try { const s=await api.get(base.value+'/knowledge/status'); semanticReady.value=!!s.semantic } catch {}
+  try { system.value = await api.get('/system'); if (system.value?.engines.llm) engine.value = 'llm' } catch { system.value = null }
 })
 </script>
 

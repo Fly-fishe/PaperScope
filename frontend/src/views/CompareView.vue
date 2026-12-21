@@ -125,8 +125,8 @@ const distributionOption = computed(() => {
 
 const graphOption = computed(() => {
   const papers = result.value?.papers || []
-  const colors: Record<string, string> = { consistent: '#1f9d55', conflict: '#d64545', conditional_conflict: '#e08a1e', neutral: '#c4cad6', unrelated: '#e3e7ef' }
-  const names: Record<string, string> = { consistent: '一致', conflict: '冲突', conditional_conflict: '条件性冲突', neutral: '中立', unrelated: '无关' }
+  const colors: Record<string, string> = { consistent: '#1f9d55', conflict: '#d64545', conditional_conflict: '#e08a1e', neutral: '#c4cad6', condition_unknown:'#8b9aa6', condition_different:'#7d78d3', unrelated: '#e3e7ef' }
+  const names: Record<string, string> = { consistent: '一致', conflict: '冲突', conditional_conflict: '条件性冲突', neutral: '中立', condition_unknown:'条件未知', condition_different:'条件不同', unrelated: '无关' }
   return {
     tooltip: { formatter: (p: any) => p.dataType === 'edge' ? names[p.data.relation] : p.data.fullName },
     series: [{

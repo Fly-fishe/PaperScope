@@ -10,7 +10,7 @@ import re
 import time
 
 from .. import db
-from . import knowledge as kg, retrieval
+from . import knowledge as kg, retrieval, wiki_maintenance
 
 WORD = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_-]*|[\u3400-\u9fff]+")
 STOP = {
@@ -48,13 +48,15 @@ def tokens(text):
 
 def sync_index(conn, project_id):
     """Refresh missing or changed revisions in the same transaction as search."""
-    conn.execute(
-        """DELETE FROM wiki_search_index WHERE project_id=? AND NOT EXISTS (
+    wiki_maintenance.refresh(conn, project_id)
+    stale = db.rows(conn,
+        """SELECT i.page_id FROM wiki_search_index i WHERE i.project_id=? AND NOT EXISTS (
             SELECT 1 FROM wiki_pages w JOIN knowledge_nodes n ON n.id=w.node_id
-            WHERE w.id=wiki_search_index.page_id AND w.project_id=?
-              AND n.status='accepted' AND w.revision=wiki_search_index.revision)""",
-        (project_id, project_id),
-    )
+            WHERE w.id=i.page_id AND w.project_id=? AND n.status='accepted' AND w.revision=i.revision)""",
+        (project_id, project_id))
+    if stale:
+        conn.executemany("DELETE FROM wiki_search_index WHERE project_id=? AND page_id=?",
+                         [(project_id, w["page_id"]) for w in stale])
     rows = db.rows(
         conn,
         """SELECT w.id,w.title,w.markdown,w.revision FROM wiki_pages w
@@ -66,7 +68,7 @@ def sync_index(conn, project_id):
     for w in rows:
         conn.execute(
             "INSERT INTO wiki_search_index(project_id,page_id,revision,title,body) VALUES(?,?,?,?,?)",
-            (project_id, w["id"], w["revision"], " ".join(tokens(w["title"])), " ".join(tokens(w["markdown"]))),
+            (project_id, w["id"], w["revision"], " ".join(tokens(w["title"])), " ".join(tokens(wiki_maintenance.searchable_body(conn, w["id"], w["markdown"])))),
         )
 
 
@@ -87,7 +89,7 @@ def wiki_hits(conn, project_id, query, limit=8):
         (match, project_id, project_id, limit),
     )
     for rank, w in enumerate(found, 1):
-        md = w.pop("markdown")
+        md = wiki_maintenance.searchable_body(conn, w["id"], w.pop("markdown"))
         lower = md.casefold()
         offsets = [lower.find(t) for t in terms if lower.find(t) >= 0]
         start = max(0, min(offsets) - 45) if offsets else 0

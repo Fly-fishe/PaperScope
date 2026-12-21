@@ -95,6 +95,7 @@
                 阅读原论文 ↗
               </button>
             </div>
+            <el-alert v-if="page?.evidence_dependencies?.some((d:any)=>d.status==='stale')" title="本页面包含已失效的原文证据。检索已排除对应证据，请复核原文或修订 Wiki。" type="warning" :closable="false" show-icon style="margin-bottom:12px"/>
             <div class="markdown wiki-markdown" v-html="html" @click="handleLink"></div>
             <div class="wiki-source">
               <b>知识联动</b>

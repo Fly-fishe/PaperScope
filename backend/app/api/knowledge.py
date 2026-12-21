@@ -129,6 +129,7 @@ class GraphSearchIn(BaseModel):
     question: str = Field(min_length=2, max_length=4000)
     node_ids: list[int] = Field(default_factory=list, max_length=100)
     document_ids: list[int] = Field(default_factory=list, max_length=100)
+    engine: Literal["extractive", "llm"] = "extractive"
 
 
 @router.get("/graph")
@@ -406,6 +407,8 @@ def delete_note(
 @router.get("/knowledge/status")
 def status(project_id: int, user: dict = Depends(current_user), conn=Depends(get_conn)):
     require_project(conn, user, project_id)
+    from ..services.semantic_retrieval import available
+    from ..services.retrieval import project_strategy
     return {
         "nodes": conn.execute(
             "SELECT count(*) FROM knowledge_nodes WHERE project_id=? AND status='accepted'", (project_id,)
@@ -422,6 +425,7 @@ def status(project_id: int, user: dict = Depends(current_user), conn=Depends(get
             "SELECT count(*) FROM knowledge_proposals WHERE project_id=? AND state='pending'", (project_id,)
         ).fetchone()[0],
         "model": settings.llm_configured,
+        "semantic": available(project_id, project_strategy(conn,project_id)),
     }
 
 
@@ -615,6 +619,8 @@ def review(
                 user["id"],
                 "search_evidence",
             )
+            from ..services.wiki_maintenance import record_dependency
+            record_dependency(conn, w["id"], a["id"], w["revision"] + 1, addition)
             if w["node_id"] != paper["id"]:
                 insert_edge(
                     conn,
@@ -685,6 +691,8 @@ def review(
                 user["id"],
                 "accepted_proposal",
             )
+        from ..services.wiki_maintenance import record_dependency
+        record_dependency(conn, w["id"], a["id"], w["revision"] + int(addition not in w["markdown"]), addition)
 
     conn.execute(
         "UPDATE knowledge_proposals SET state=?,reason=?,reviewer_id=? WHERE id=?",
@@ -696,7 +704,7 @@ def review(
 @router.post("/graph/search")
 def graph_search(project_id: int, body: GraphSearchIn, user: dict = Depends(current_user), conn=Depends(get_conn)):
     require_project(conn, user, project_id)
-    from ..services.wiki_search import integrated_search
+    from ..services.evidence_search import search as integrated_search
 
     result = integrated_search(
         conn, project_id, body.question, selected_nodes=body.node_ids, document_ids=body.document_ids or None, k=10
@@ -707,7 +715,7 @@ def graph_search(project_id: int, body: GraphSearchIn, user: dict = Depends(curr
         (
             project_id,
             "graph_search",
-            db.dumps({"mode": "wiki_fusion_exploratory", "graph_scope": scope, "weights": [0.7, 0.3]}),
+            db.dumps({"mode": "evidence_fusion_exploratory", "graph_scope": scope, "trace": result["evidence_trace"]}),
             db.dumps({"hits": len(result["results"])}),
             result["elapsed_ms"],
         ),
@@ -718,7 +726,7 @@ def graph_search(project_id: int, body: GraphSearchIn, user: dict = Depends(curr
 @router.post("/graph/answer")
 def graph_answer(project_id: int, body: GraphSearchIn, user: dict = Depends(current_user), conn=Depends(get_conn)):
     require_project(conn, user, project_id, "editor")
-    from ..services.wiki_search import integrated_search
+    from ..services.evidence_search import search as integrated_search
 
     retrieved = integrated_search(
         conn,
@@ -730,10 +738,10 @@ def graph_answer(project_id: int, body: GraphSearchIn, user: dict = Depends(curr
     )
     scope = retrieved["graph_scope"]
     result = answer_service.answer(
-        conn, project_id, body.question, "extractive", body.document_ids or None, True, retrieval_override=retrieved
+        conn, project_id, body.question, body.engine, body.document_ids or None, True, retrieval_override=retrieved
     )
     result["config"]["graph_scope"] = scope
-    result["config"]["graph_weights"] = [0.7, 0.3]
+    result["config"]["evidence_trace"] = retrieved["evidence_trace"]
     result["config"]["wiki_revisions"] = [{"id": w["id"], "revision": w["revision"]} for w in retrieved["wiki_results"]]
     ids = answer_service.persist(conn, project_id, user["id"], None, result)
     conn.execute(

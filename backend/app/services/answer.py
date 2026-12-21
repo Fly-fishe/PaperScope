@@ -157,12 +157,18 @@ def answer(conn: sqlite3.Connection, project_id: int, question: str, engine: str
     retrieval = retrieval_override or retrieve(conn, project_id, question, Options(k=CANDIDATE_CHUNKS, document_ids=document_ids))
     chunks = retrieval["results"]
     documents = {d["id"]: d for d in db.rows(conn, "SELECT * FROM documents WHERE project_id = ?", (project_id,))}
-    scorer = Scorer(conn, project_id, retrieval["strategy"], question)
+    scorer = Scorer(conn, project_id, retrieval["strategy"], retrieval.get("effective_query", question))
     candidates = sentence_candidates(chunks, scorer)
     config = {"engine": engine, "retrieval_method": retrieval["method"], "strategy": retrieval["strategy"],
               "alpha": retrieval["alpha"], "beta": retrieval["beta"], "candidate_chunks": CANDIDATE_CHUNKS,
               "max_statements": MAX_STATEMENTS, "thresholds": {"lexical": 0.4, "semantic_cosine": 0.45},
               "weights": confidence.WEIGHTS}
+    if "evidence_trace" in retrieval:
+        config["evidence_trace"] = retrieval["evidence_trace"]
+        config["effective_query"] = retrieval.get("effective_query", question)
+        config["wiki_revisions"] = [{"id": w["id"], "revision": w["revision"]} for w in retrieval["wiki_results"]]
+    if engine == "llm":
+        config["llm_model"] = settings.llm_model
     warnings: list[str] = []
     statements: list[dict] = []
     cited: list[dict] = []
@@ -173,7 +179,7 @@ def answer(conn: sqlite3.Connection, project_id: int, question: str, engine: str
                          for i, c in enumerate(chunks)]
     try:
         if engine == "llm":
-            statements, cited = _llm_statements(question, candidates[:10], documents, warnings)
+            statements, cited = _llm_statements(question, _balanced_llm_candidates(candidates), documents, warnings)
         elif engine == "paperqa":
             statements, cited = _paperqa_statements(question, candidates, documents, chunks, warnings)
     except ModelUnavailable as error:
@@ -224,6 +230,20 @@ def _abstain_reason(status: str, candidates: list[dict], scorer: Scorer) -> str:
             f"{best['cosine']:.2f}; the thresholds are 40% coverage, or 25% coverage with similarity 0.45.")
 
 
+def _balanced_llm_candidates(candidates: list[dict], limit=14) -> list[dict]:
+    """Give multiple retrieved evidence chunks a chance to contribute to generation."""
+    chosen, seen = [], set()
+    for candidate in candidates:
+        cid = candidate["chunk"]["chunk_id"]
+        if cid not in seen:
+            chosen.append(candidate)
+            seen.add(cid)
+        if len(chosen) == limit:
+            return chosen
+    chosen_ids = {id(c) for c in chosen}
+    return (chosen + [c for c in candidates if id(c) not in chosen_ids])[:limit]
+
+
 def _llm_statements(question: str, candidates: list[dict], documents: dict, warnings: list[str]) -> tuple[list, list]:
     if not candidates:
         return [], []
@@ -231,6 +251,8 @@ def _llm_statements(question: str, candidates: list[dict], documents: dict, warn
     payload = [{"key": key, **record} for key, record in records.items()]
     response = llm.answer(question, payload)
     statements, cited, markers = [], [], {}
+    if response.get("insufficient") is True:
+        return [], []
     for item in response.get("statements", [])[:6]:
         ids = [i for i in item.get("evidence_ids", []) if i in records]
         dropped = [i for i in item.get("evidence_ids", []) if i not in records]

@@ -8,7 +8,7 @@ import sqlite3
 import time
 
 from .. import db
-from ..algorithms import stance
+from ..algorithms import stance, conditions as condition_rules
 from ..algorithms.confidence import source_quality
 from ..algorithms.query import entities
 from ..paperqa_adapter import ModelUnavailable, llm
@@ -52,12 +52,16 @@ def compare(conn: sqlite3.Connection, project_id: int, claim: str, document_ids:
         relevance = best["relevance"] if best else 0.0
         result = stance.classify(claim, best["excerpt"] if best else "", relevance)
         classifier = "rules"
+        structured_conditions = {}
         if engine == "llm" and best and result["label"] != "insufficient":
             try:
                 response = llm.stance(claim, document["title"], best["excerpt"])
                 if response.get("label") in stance.LABELS[:5]:
                     result = {**result, "label": response["label"], "reason": response.get("reason", ""), "rule_label": result["label"]}
                     classifier = "llm"
+                    fields = response.get("conditions", {})
+                    if isinstance(fields, dict):
+                        structured_conditions = {k:str(v)[:200] for k,v in fields.items() if k in condition_rules.FIELDS+condition_rules.OPTIONAL and isinstance(v,(str,int,float))}
             except ModelUnavailable as error:
                 warnings.append(error.message)
         evidence = None
@@ -72,10 +76,23 @@ def compare(conn: sqlite3.Connection, project_id: int, claim: str, document_ids:
             "reason": result["reason"], "classifier": classifier, "claim_text": excerpt,
             "objects": entities(excerpt)[:6], "conditions": [m.group(0).strip() for m in CONDITION_PHRASE.finditer(excerpt)][:3],
             "metrics": list(dict.fromkeys(m.group(0) for m in METRIC.finditer(excerpt)))[:5], "evidence": evidence,
+            "structured_conditions":structured_conditions,
         })
     conflict = stance.grade(papers)
     pairs = [{"a": a["document_id"], "b": b["document_id"], "relation": _pair_relation(a["label"], b["label"])}
              for a, b in combinations(papers, 2)]
+    if engine == "llm":
+        papers_by_id = {p["document_id"]:p for p in papers}
+        for pair in pairs:
+            if pair["relation"] not in {"conflict","conditional_conflict"}:
+                continue
+            a,b = papers_by_id[pair["a"]],papers_by_id[pair["b"]]
+            applicability = condition_rules.compare(a["structured_conditions"],b["structured_conditions"])
+            pair["condition_comparison"] = applicability
+            if applicability["applicability"] != "comparable":
+                pair["relation"] = "condition_different" if applicability["applicability"]=="different" else "condition_unknown"
+        if conflict["level"] in {"mild","moderate","high"} and not any(p["relation"] in {"conflict","conditional_conflict"} for p in pairs):
+            conflict = {**conflict,"level":"insufficient","label":stance.LEVEL_ZH["insufficient"],"basis":{**conflict["basis"],"rule":"Opposing labels exist, but explicit comparable experiment conditions are not established."}}
     distribution = {label: sum(p["label"] == label for p in papers) for label in stance.LABELS}
     cited = [p for p in papers if p["evidence"]]
     report_completeness = round(sum(p["evidence"]["verified"] for p in cited) / len(cited), 3) if cited else 0.0
