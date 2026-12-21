@@ -2,7 +2,7 @@
   <div class="page graph-page">
     <div class="view-heading">
       <div>
-        <div class="eyebrow">KNOWLEDGE EXPLORER</div>
+
         <h1>知识图谱</h1>
         <p>探索论文、方法、研究主题之间的关联，追踪知识来源。</p>
       </div>
@@ -16,8 +16,8 @@
       </div>
     </div>
     <div v-if="error" class="notice">{{ error }}</div>
-    <div class="graph-workbench">
-      <aside class="graph-filter">
+    <div ref="workbench" class="graph-workbench light-graph" :class="{'filters-open':filterOpen}">
+      <aside v-if="filterOpen" class="graph-filter">
         <div class="filter-heading">
           <b>图谱探索</b><button class="icon-action" @click="reset" title="重置筛选">↺</button>
         </div>
@@ -64,10 +64,10 @@
       </aside>
       <div class="graph-center">
         <div class="graph-toolbar">
-          <div class="dark-status">
+          <div class="dark-status"><button class="filter-toggle" @click="filterOpen=!filterOpen">☷ 筛选</button>
             <span class="online-dot"></span>{{ mode === 'local' ? '局部知识网络' : '项目知识网络' }}
           </div>
-          <div v-if="mode === 'local'" class="dark-controls">
+          <div class="graph-mode-switch"><button :class="{active:mode==='all'}" @click="full">全局图谱</button><button :class="{active:mode==='local'}" @click="local">局部图谱</button></div><el-input v-model="query" clearable placeholder="搜索节点" size="small" style="width:150px"/><div v-if="mode === 'local'" class="dark-controls">
             <button
               @click="hops = Math.max(1, hops - 1); load()"
               title="减少跳数"
@@ -90,7 +90,7 @@
             >
               {{ layout === 'cose' ? '力导向' : layout === 'circle' ? '环形' : '网格' }}</button
             ><button @click="canvas?.runLayout()" title="重新布局">⟳</button
-            ><button @click="exportImage" title="导出 PNG">↓</button>
+            ><button @click="exportImage" title="导出 PNG">↓</button><button @click="toggleFullscreen" title="全屏图谱">⛶</button>
           </div>
         </div>
         <div class="graph-stage">
@@ -104,12 +104,13 @@
             @node="pickNode"
             @edge="pickEdge"
             @focus="focus"
+            @open-wiki="showWiki"
           />
           <div v-if="loading" class="graph-overlay">正在加载知识网络…</div>
           <div v-else-if="!filteredNodes.length" class="graph-overlay">
             当前没有匹配节点<br /><small>导入文献或调整筛选条件</small>
           </div>
-          <div class="graph-hint">滚轮缩放 · 拖动平移 · 双击聚焦 · Ctrl 多选</div>
+          <div class="graph-hint"><span>颜色区分可视分组 · 大节点为主题/方法</span><span class="graph-gesture">双击聚焦 · Ctrl 多选</span></div>
           <div class="zoom-controls">
             <button title="放大" @click="canvas?.zoom(1.2)">＋</button
             ><button title="缩小" @click="canvas?.zoom(0.8)">−</button
@@ -133,8 +134,7 @@
       </div>
       <aside class="graph-inspector">
         <div class="filter-heading">
-          <b>{{ activeEdge ? '关系来源' : '知识详情' }}</b
-          ><span class="mini-label">DETAIL</span>
+          <b>{{ activeEdge ? '关系来源' : '知识详情' }}</b><button class="icon-action" title="清除选择" @click="active=null; activeEdge=null; selected=[]">×</button>
         </div>
         <template v-if="activeEdge"
           ><span class="type-pill">{{ relationLabel(activeEdge.relation) }}</span>
@@ -165,8 +165,7 @@
             >归档关系</el-button
           ></template
         >
-        <template v-else-if="active"
-          ><span class="type-pill" :style="{ color: color(active.kind) }">{{ kindLabel(active.kind) }}</span>
+        <template v-else-if="active"><div class="knowledge-inspector-tabs"><button :class="{active:inspectorTab==='wiki'}" @click="inspectorTab='wiki'">Wiki</button><button :class="{active:inspectorTab==='links'}" @click="inspectorTab='links'">关联</button><button :class="{active:inspectorTab==='proof'}" @click="inspectorTab='proof'">原文证据</button></div><span class="type-pill" :style="{ color: color(active.kind) }">{{ kindLabel(active.kind) }}</span>
           <h2>{{ active.title }}</h2>
           <div v-if="active.properties?.status === 'metadata_only'" class="muted-box">
             外部文献 · 暂无全文 <a :href="active.properties.url" target="_blank" rel="noopener noreferrer">DOI ↗</a>
@@ -184,7 +183,7 @@
             <button class="primary-action" @click="router.push(base + '/wiki/' + active.wiki_id)">打开 Wiki ↗</button
             ><button v-if="active.document_id" @click="router.push(base + '/reader/' + active.document_id)">
               阅读论文</button
-            ><button @click="focus(active.id)">聚焦邻居</button
+            ><button @click="focus(active.id)">聚焦邻居</button><button @click="router.push({path:base+'/search',query:{q:active.title}})">检索相关论文</button
             ><button @click="pinNode(active.id)">{{ pinned.includes(active.id) ? '取消固定' : '固定节点' }}</button
             ><button
               v-if="canEdit"
@@ -193,9 +192,15 @@
               添加关联
             </button>
           </div>
-          <div class="filter-label">关联对象 · {{ neighbors.length }}</div>
+          <div v-if="inspectorTab==='wiki'" class="graph-wiki-preview">
+            <div v-if="wikiLoading" class="muted-box">正在读取知识页…</div>
+            <template v-else-if="wikiPreview"><div class="wiki-preview-caption">Wiki 修订 {{wikiPreview.revision}} · {{wikiPreview.backlinks?.length||0}} 条反向链接</div><div class="markdown graph-wiki-markdown" v-html="wikiHtml" @click="wikiClick"></div><button class="text-action" @click="router.push(base+'/wiki/'+wikiPreview.id)">在 Wiki 工作区编辑 ↗</button></template>
+            <div v-else class="muted-box">该节点暂时没有可用 Wiki 页面。</div>
+          </div>
+          <div v-if="inspectorTab==='proof'" class="graph-proof-list"><div v-if="!proofEdges.length" class="muted-box">当前节点没有已关联原文的关系。可点击论文进入阅读器。</div><button v-for="e in proofEdges" :key="e.id" class="neighbor-row" @click="pickEdge(e.id)"><span class="legend-dot" :style="{background:color(otherNode(e)?.kind)}"/><span><b>{{otherNode(e)?.title}}</b><small>{{relationLabel(e.relation)}} · 查看原文依据</small></span><span>›</span></button></div>
+          <div v-if="inspectorTab==='links'||inspectorTab==='wiki'" class="filter-label">关联对象 · {{ neighbors.length }}</div>
           <button
-            v-for="e in neighbors.slice(0, 20)"
+            v-for="e in (inspectorTab==='links'?neighbors.slice(0,30):inspectorTab==='wiki'?neighbors.slice(0,5):[])"
             :key="e.id"
             class="neighbor-row"
             @click="pickNode(e.source_id === active.id ? e.target_id : e.source_id, false)"
@@ -284,12 +289,14 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onBeforeUnmount, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Plus, Connection, Share } from '@element-plus/icons-vue'
 import { api, errorText } from '../api'
 import GraphCanvas from '../components/GraphCanvas.vue'
+import {marked} from 'marked'
+import DOMPurify from 'dompurify'
 const props = defineProps<{ project: any }>(),
   router = useRouter(),
   route = useRoute(),
@@ -341,7 +348,10 @@ const all = ref<any>({ nodes: [], edges: [] }),
   loading = ref(false),
   pathResult = ref<any>(),
   views = ref<any[]>([])
-const allLabels = ref(false),
+const workbench=ref<HTMLElement>()
+async function toggleFullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await workbench.value?.requestFullscreen()}catch(e){ElMessage.error(errorText(e))}}
+const filterOpen=ref(false),inspectorTab=ref('wiki'),wikiPreview=ref<any>(null),wikiLoading=ref(false)
+const allLabels = ref(true),
   pinned = ref<number[]>([])
 const visibleKinds = ref(kinds.map((k) => k.id)),
   origins = ref(originOpts.map((o) => o.id)),
@@ -391,6 +401,12 @@ const newNode = ref(false),
   evidenceDoc = ref<number | null>(null),
   evidencePage = ref(1),
   evidenceText = ref('')
+const proofEdges=computed(()=>neighbors.value.filter((e:any)=>e.anchor_id))
+const wikiHtml=computed(()=>{const w=wikiPreview.value;if(!w)return '';const md=w.markdown.replace(/^# [^\n]+\n?/,'').replace(/\[\[([^\]|#]+)(?:\|([^\]]+))?\]\]/g,(_m:string,l:string,a:string)=>{const target=w.links.find((x:any)=>x.label===l.trim());return target?.target_page_id?'['+(a||l).replace(/[\[\]]/g,'')+']('+base.value+'/wiki/'+target.target_page_id+')':'**'+(a||l)+'**'});return DOMPurify.sanitize(marked.parse(md) as string)})
+let wikiGeneration=0
+watch(()=>active.value?.wiki_id,async id=>{const generation=++wikiGeneration;wikiPreview.value=null;wikiLoading.value=!!id;if(!id)return;try{const w=await api.get(base.value+'/wiki/pages/'+id);if(generation===wikiGeneration)wikiPreview.value=w}catch(e){if(generation===wikiGeneration)ElMessage.error(errorText(e))}finally{if(generation===wikiGeneration)wikiLoading.value=false}})
+function showWiki(id:number){pickNode(id,false);inspectorTab.value='wiki'}
+function wikiClick(e:MouseEvent){const a=(e.target as HTMLElement).closest('a');if(!a)return;const href=a.getAttribute('href')||'';if(href.startsWith(base.value+'/wiki/')){e.preventDefault();const id=Number(href.split('/').pop());const n=all.value.nodes.find((n:any)=>n.wiki_id===id);if(n){showWiki(n.id);canvas.value?.center(n.id)}else router.push(href)}else if(href.startsWith(base.value+'/reader/')){e.preventDefault();router.push(href)}else if(/^https?:/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}}
 function kindLabel(k: string) {
   return kinds.find((x) => x.id === k)?.label || k
 }
@@ -590,15 +606,15 @@ onMounted(async () => {
   } else {
     let stored = null
     try {
-      stored = JSON.parse(localStorage.getItem('ps.graph.' + props.project.id) || 'null')
+      stored = JSON.parse(localStorage.getItem('ps.graph.light.' + props.project.id) || 'null')
     } catch {}
     if (stored) await restore({ config: stored })
-    else await load()
+    else {await load();const topics=all.value.nodes.filter((n:any)=>n.kind==='topic').sort((a:any,b:any)=>all.value.edges.filter((e:any)=>e.source_id===b.id||e.target_id===b.id).length-all.value.edges.filter((e:any)=>e.source_id===a.id||e.target_id===a.id).length);if(topics[0])showWiki(topics[0].id)}
   }
 })
 onBeforeUnmount(() => {
   localStorage.setItem(
-    'ps.graph.' + props.project.id,
+    'ps.graph.light.' + props.project.id,
     JSON.stringify({
       mode: mode.value,
       seed: seed.value,

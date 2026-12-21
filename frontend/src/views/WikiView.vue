@@ -99,7 +99,7 @@
             <div class="wiki-source">
               <b>知识联动</b>
               <p>链接到本页的论文和概念可以在图谱中继续探索。</p>
-              <el-button @click="router.push(base + '/graph?focus=' + page.node_id)">在知识图谱中查看 ↗</el-button>
+              <el-button @click="router.push(base + '/graph?focus=' + page.node_id)">在知识图谱中查看 ↗</el-button><el-button @click="router.push({path:base+'/search',query:{q:page.title}})">检索相关论文 ↗</el-button>
             </div>
           </article>
         </template>

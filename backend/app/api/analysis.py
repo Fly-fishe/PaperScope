@@ -22,7 +22,7 @@ router = APIRouter(prefix="/projects/{project_id}", tags=["analysis"])
 
 class SearchIn(BaseModel):
     query: str = Field(min_length=2, max_length=500)
-    method: Literal["bm25", "dense", "fixed", "dynamic"] = "dynamic"
+    method: Literal["bm25", "dense", "fixed", "dynamic", "wiki"] = "dynamic"
     k: int = Field(default=10, ge=1, le=50)
     document_ids: list[int] | None = None
     strategy: Literal["fixed", "structural"] | None = None
@@ -68,10 +68,16 @@ def _record_run(conn, project_id, kind, config, metrics, elapsed_ms):
 @router.post("/search")
 def search(project_id: int, body: SearchIn, user: dict = Depends(current_user), conn: sqlite3.Connection = Depends(get_conn)):
     require_project(conn, user, project_id)
-    result = retrieve(conn, project_id, body.query, Options(method=body.method, k=body.k, document_ids=body.document_ids,
-                                                           strategy=body.strategy))
-    _record_run(conn, project_id, "search", {"method": body.method, "strategy": result["strategy"], "alpha": result["alpha"]},
-                {"results": len(result["results"]), "duplicate_ratio": result["duplicate_ratio"]}, result["elapsed_ms"])
+    if body.method == "wiki":
+        from ..services.wiki_search import integrated_search
+        result = integrated_search(conn, project_id, body.query, k=body.k, document_ids=body.document_ids)
+    else:
+        result = retrieve(conn, project_id, body.query, Options(method=body.method, k=body.k, document_ids=body.document_ids,
+                                                               strategy=body.strategy))
+    config = {"method":body.method,"strategy":result["strategy"],"alpha":result["alpha"]}
+    if body.method=="wiki":
+        config.update({"wiki_revisions":[{"id":w["id"],"revision":w["revision"]} for w in result["wiki_results"]],"expanded_query":result["expanded_query"],"weights":[0.7,0.3],"candidate_status":"exploratory"})
+    _record_run(conn, project_id, "search", config, {"results": len(result["results"]), "duplicate_ratio": result["duplicate_ratio"]}, result["elapsed_ms"])
     return result
 
 

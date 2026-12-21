@@ -76,6 +76,55 @@ class DecisionIn(BaseModel):
     reason: str = Field(default="", max_length=3000)
 
 
+class EvidenceProposalIn(BaseModel):
+    page_id: int
+    anchor: AnchorIn
+    note: str = Field(default="", max_length=1500)
+
+
+@router.post("/wiki/evidence-proposals", status_code=201)
+def evidence_proposal(
+    project_id: int, body: EvidenceProposalIn, user: dict = Depends(current_user), conn=Depends(get_conn)
+):
+    require_project(conn, user, project_id, "editor")
+    w = kg.page(conn, project_id, body.page_id)
+    a = kg.anchor(
+        conn,
+        project_id,
+        body.anchor.document_id,
+        body.anchor.page,
+        body.anchor.char_start,
+        body.anchor.char_end,
+        body.anchor.excerpt,
+    )
+    proof = kg.anchor_detail(conn, project_id, a["id"])
+    if not proof or not proof["verification"]["verified"]:
+        raise api_error(409, "evidence_stale", "原文锚点未通过核验。")
+    for candidate in db.rows(
+        conn,
+        "SELECT id,payload,state FROM knowledge_proposals WHERE project_id=? AND kind='wiki_evidence' AND state IN ('pending','accepted')",
+        (project_id,),
+    ):
+        payload = json.loads(candidate["payload"])
+        if payload["target_page_id"] == w["id"] and payload["anchor_id"] == a["id"]:
+            return {"id": candidate["id"], "state": candidate["state"], "duplicate": True}
+    payload = {
+        "kind": "wiki_evidence",
+        "title": w["title"],
+        "target_page_id": w["id"],
+        "base_revision": w["revision"],
+        "anchor_id": a["id"],
+        "document_id": a["document_id"],
+        "condition": body.note,
+        "origin": "search_evidence",
+    }
+    pid = conn.execute(
+        "INSERT INTO knowledge_proposals(project_id,kind,payload) VALUES(?,'wiki_evidence',?)",
+        (project_id, db.dumps(payload)),
+    ).lastrowid
+    return {"id": pid, "state": "pending", "duplicate": False}
+
+
 class GraphSearchIn(BaseModel):
     question: str = Field(min_length=2, max_length=4000)
     node_ids: list[int] = Field(default_factory=list, max_length=100)
@@ -292,7 +341,15 @@ def reader(project_id: int, document_id: int, user: dict = Depends(current_user)
         "state": state,
         "notes": notes,
         "wiki_id": w["id"] if w else None,
-        "document": {"id": d["id"], "title": d["title"], "pages": d["pages"], "file_type": d["file_type"]},
+        "document": {
+            "id": d["id"],
+            "title": d["title"],
+            "pages": d["pages"],
+            "file_type": d["file_type"],
+            "authors": d["authors"],
+            "year": d["year"],
+            "venue": d["venue"],
+        },
     }
 
 
@@ -532,6 +589,57 @@ def review(
         )
         if not paper:
             raise api_error(409, "paper_missing", "对应论文不存在。")
+        if p["kind"] == "wiki_evidence":
+            w = kg.page(conn, project_id, payload["target_page_id"])
+            if w["revision"] != payload["base_revision"]:
+                raise api_error(409, "revision_conflict", "Wiki 已更新，请拒绝旧建议并重新提交。")
+            source = db.row(
+                conn, "SELECT id,title FROM wiki_pages WHERE node_id=? AND project_id=?", (paper["id"], project_id)
+            )
+            if not source:
+                raise api_error(409, "paper_missing", "对应论文 Wiki 不存在。")
+            from urllib.parse import quote
+
+            source_link = f"[[{source['id']}|{source['title']}]]"
+            note = (payload.get("condition") or "").strip()
+            addition = f"\n\n## 检索证据（已审核）\n\n{source_link} · [第 {a['page']} 页](/projects/{project_id}/reader/{a['document_id']}?page={a['page']}&text={quote(a['excerpt'], safe='')})\n\n> {a['excerpt']}"
+            if note:
+                addition += "\n\n研究备注：" + note
+            kg.save_page(
+                conn,
+                project_id,
+                w["id"],
+                w["title"],
+                w["markdown"] + addition,
+                w["revision"],
+                user["id"],
+                "search_evidence",
+            )
+            if w["node_id"] != paper["id"]:
+                insert_edge(
+                    conn,
+                    project_id,
+                    EdgeIn(
+                        source_id=paper["id"],
+                        target_id=w["node_id"],
+                        relation="RELATED_TO",
+                        note="检索证据经人工审核，关联至 Wiki。",
+                        anchor=AnchorIn(
+                            document_id=a["document_id"],
+                            page=a["page"],
+                            char_start=a["char_start"],
+                            char_end=a["char_end"],
+                            excerpt=a["excerpt"],
+                        ),
+                    ),
+                    origin="user",
+                )
+            conn.execute(
+                "UPDATE knowledge_proposals SET state='accepted',reason=?,reviewer_id=? WHERE id=?",
+                (body.reason, user["id"], proposal_id),
+            )
+            return {"ok": True, "wiki_id": w["id"], "revision": w["revision"] + 1}
+
         nid = kg.create_node(
             conn,
             project_id,
@@ -588,13 +696,18 @@ def review(
 @router.post("/graph/search")
 def graph_search(project_id: int, body: GraphSearchIn, user: dict = Depends(current_user), conn=Depends(get_conn)):
     require_project(conn, user, project_id)
-    scope, result = kg.graph_retrieve(conn, project_id, body.question, body.node_ids, body.document_ids, k=10)
+    from ..services.wiki_search import integrated_search
+
+    result = integrated_search(
+        conn, project_id, body.question, selected_nodes=body.node_ids, document_ids=body.document_ids or None, k=10
+    )
+    scope = result["graph_scope"]
     conn.execute(
         "INSERT INTO algorithm_runs(project_id,kind,config,metrics,duration_ms) VALUES(?,?,?,?,?)",
         (
             project_id,
             "graph_search",
-            db.dumps({"mode": "exploratory", "graph_scope": scope, "weights": [0.85, 0.15]}),
+            db.dumps({"mode": "wiki_fusion_exploratory", "graph_scope": scope, "weights": [0.7, 0.3]}),
             db.dumps({"hits": len(result["results"])}),
             result["elapsed_ms"],
         ),
@@ -605,14 +718,23 @@ def graph_search(project_id: int, body: GraphSearchIn, user: dict = Depends(curr
 @router.post("/graph/answer")
 def graph_answer(project_id: int, body: GraphSearchIn, user: dict = Depends(current_user), conn=Depends(get_conn)):
     require_project(conn, user, project_id, "editor")
-    scope, retrieved = kg.graph_retrieve(
-        conn, project_id, body.question, body.node_ids, body.document_ids, k=answer_service.CANDIDATE_CHUNKS
+    from ..services.wiki_search import integrated_search
+
+    retrieved = integrated_search(
+        conn,
+        project_id,
+        body.question,
+        selected_nodes=body.node_ids,
+        document_ids=body.document_ids or None,
+        k=answer_service.CANDIDATE_CHUNKS,
     )
+    scope = retrieved["graph_scope"]
     result = answer_service.answer(
         conn, project_id, body.question, "extractive", body.document_ids or None, True, retrieval_override=retrieved
     )
     result["config"]["graph_scope"] = scope
-    result["config"]["graph_weights"] = [0.85, 0.15]
+    result["config"]["graph_weights"] = [0.7, 0.3]
+    result["config"]["wiki_revisions"] = [{"id": w["id"], "revision": w["revision"]} for w in retrieved["wiki_results"]]
     ids = answer_service.persist(conn, project_id, user["id"], None, result)
     conn.execute(
         "INSERT INTO algorithm_runs(project_id,kind,config,metrics,duration_ms) VALUES(?,?,?,?,?)",

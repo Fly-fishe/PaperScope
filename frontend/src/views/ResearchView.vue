@@ -233,7 +233,7 @@ const sections = [
   { id: 'knowledge', label: '知识抽取与审核' },
   { id: 'conditions', label: '主张条件分析' },
 ]
-const tab = ref('ask'),
+const tab = ref(route.query.tab === 'knowledge' ? 'knowledge' : 'ask'),
   docs = ref<any[]>([]),
   graph = ref<any>({ nodes: [], edges: [] }),
   question = ref(String(route.query.question || '')),

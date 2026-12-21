@@ -186,3 +186,53 @@ def test_review_revision_and_bibtex(client, alice, project):
     assert history[0]["draft"] == draft
     bib = client.get(base + f"/reviews/{review['id']}/bibtex", headers=alice)
     assert bib.status_code == 200 and "@misc{" in bib.text
+
+
+def test_wiki_retrieval_update_loop(client, alice, bob, project):
+    base = f"/api/v1/projects/{project}"
+    w = client.post(
+        base + "/wiki/pages",
+        headers=alice,
+        json={"title": "FUSIONQA topic", "kind": "topic", "description": "独创导航术语 fusionclosuretoken"},
+    ).json()
+
+    def search(q):
+        r = client.post(base + "/search", headers=alice, json={"query": q, "method": "wiki", "k": 8})
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    r = search("fusionclosuretoken")
+    assert any(x["id"] == w["id"] for x in r["wiki_results"])
+    assert any(x["id"] == w["id"] for x in search("导航术语")["wiki_results"])
+    doc = next(n for n in client.get(base + "/graph", headers=alice).json()["nodes"] if n["kind"] == "paper")
+    raw = client.get(base + f"/documents/{doc['document_id']}/pages/1", headers=alice).json()["text"]
+    anchor = {
+        "document_id": doc["document_id"],
+        "page": 1,
+        "char_start": 0,
+        "char_end": min(90, len(raw)),
+        "excerpt": raw[:90],
+    }
+    payload = {"page_id": w["id"], "anchor": anchor, "note": "reviewedboundarymarker"}
+    assert client.post(base + "/wiki/evidence-proposals", headers=bob, json=payload).status_code == 403
+    p = client.post(base + "/wiki/evidence-proposals", headers=alice, json=payload)
+    assert p.status_code == 201, p.text
+    pid = p.json()["id"]
+    assert client.post(base + "/wiki/evidence-proposals", headers=alice, json=payload).json()["duplicate"]
+    before = search("reviewedboundarymarker")
+    assert not any(x["id"] == w["id"] for x in before["wiki_results"])
+    result = client.post(base + f"/knowledge/proposals/{pid}/decision", headers=alice, json={"accept": True})
+    assert result.status_code == 200, result.text
+    after = search("reviewedboundarymarker")
+    assert any(x["id"] == w["id"] and x["revision"] == w["revision"] + 1 for x in after["wiki_results"])
+    assert doc["document_id"] in after["graph_scope"]["document_ids"]
+    assert any(h["document_id"] == doc["document_id"] for h in after["results"])
+    graph = client.get(base + f"/graph?seed={w['node_id']}", headers=alice).json()
+    assert any(e["anchor_id"] for e in graph["edges"] if e["relation"] == "RELATED_TO")
+    current = client.get(base + f"/wiki/pages/{w['id']}", headers=alice).json()
+    client.patch(
+        base + f"/wiki/pages/{w['id']}",
+        headers=alice,
+        json={"title": current["title"], "markdown": "updated marker", "base_revision": current["revision"]},
+    )
+    assert not any(x["id"] == w["id"] for x in search("reviewedboundarymarker")["wiki_results"])

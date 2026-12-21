@@ -2,9 +2,9 @@
   <div class="page reader-page">
     <div class="view-heading">
       <div>
-        <div class="eyebrow">RESEARCH READER</div>
+        <div class="reader-breadcrumb"><button @click="router.push(base+'/library')">文献库</button> <span>›</span> 论文阅读</div>
         <h1>{{ data?.document.title || '文献阅读器' }}</h1>
-        <p>原文、研究笔记与知识页面联动。</p>
+        <p v-if="data">{{data.document.authors || '作者未知'}}<span v-if="data.document.venue"> · {{data.document.venue}}</span><span v-if="data.document.year"> · {{data.document.year}}</span></p>
       </div>
       <div class="row">
         <el-button @click="router.push(base + '/library')">文献库</el-button
@@ -17,7 +17,7 @@
     <div class="reader-workbench" v-if="data">
       <aside class="reader-nav">
         <div class="filter-heading">
-          <b>页面目录</b
+          <b>页面</b
           ><button
             class="icon-action"
             @click="favorite = !favorite; saveProgress()"
@@ -28,11 +28,11 @@
         </div>
         <div class="page-list">
           <button v-for="n in data.document.pages" :key="n" :class="{ active: n === pageNo }" @click="go(n)">
-            第 {{ n }} 页<span v-if="n === pageNo">●</span>
+            <div v-if="thumbs[n]" class="page-thumbnail"><img :src="thumbs[n]" :alt="'第 '+n+' 页预览'"/></div><span>{{ n }} <i v-if="n===pageNo">●</i></span>
           </button>
         </div>
       </aside>
-      <section class="reader-content">
+      <section class="reader-content"><div class="reader-meta"><span>文献阅读</span><span>{{Math.round(pageNo / Math.max(1,data.document.pages)*100)}}% 已浏览</span></div>
         <div class="reader-controls">
           <button :disabled="pageNo <= 1" @click="go(pageNo - 1)">←</button
           ><el-input-number
@@ -63,13 +63,13 @@
             ＋
           </button>
         </div>
-        <div v-show="mode === 'pdf'" class="pdf-surface">
+        <div v-show="mode === 'pdf'" class="pdf-surface" ref="pdfSurface">
           <div v-if="pdfLoading" class="empty">正在渲染 PDF…</div>
           <div v-if="pdfError" class="notice">{{ pdfError }}</div>
-          <canvas ref="pdfCanvas"></canvas>
+          <canvas ref="pdfCanvas"></canvas><div class="pdf-caption" v-if="!pdfLoading">原始 PDF · 第 {{pageNo}} / {{data.document.pages}} 页</div>
         </div>
         <div v-if="mode === 'text'" class="text-paper">
-          <div class="paper-page-label">{{ data.document.title }} · {{ pageNo }}</div>
+          <div class="paper-page-label"><span>原文文本 · 第 {{pageNo}} 页</span><span>可选择文本并创建证据笔记</span></div>
           <div class="reader-text" ref="textHost" @mouseup="selectText">
             <template v-if="highlight"
               ><span>{{ parts[0] }}</span
@@ -96,7 +96,7 @@
           <b>原文选区 · 第 {{ selection.page }} 页</b>
           <p>{{ selection.excerpt }}</p>
         </div>
-        <el-input ref="noteInput" v-model="body" type="textarea" :rows="5" placeholder="记录方法、实验或研究想法…" />
+        <div class="reader-note-heading">记录你的研究洞察</div><el-input ref="noteInput" v-model="body" type="textarea" :rows="5" placeholder="记录方法、实验或研究想法…" />
         <div class="row" style="margin: 10px 0">
           <el-select v-model="noteColor" size="small" style="width: 110px"
             ><el-option value="amber" label="关键证据" /><el-option value="blue" label="方法" /><el-option
@@ -151,6 +151,7 @@ const data = ref<any>(),
   textHost = ref<HTMLElement>(),
   noteInput = ref<any>(),
   pdfCanvas = ref<HTMLCanvasElement>(),
+  pdfSurface=ref<HTMLElement>(),thumbs=ref<Record<number,string>>({}),
   pdfLoading = ref(false),
   pdfError = ref(''),
   scale = ref(1.15)
@@ -170,6 +171,7 @@ async function load() {
     if (renderTask) renderTask.cancel()
     await pdf?.destroy()
     pdf = null
+    thumbs.value = {}
     mode.value = 'text'
     const d = await api.get(base.value + '/reader/' + docId.value)
     if (generation !== loadGeneration) return
@@ -177,6 +179,7 @@ async function load() {
     favorite.value = !!d.state.favorite
     highlight.value = String(route.query.text || '')
     await go(Number(route.query.page) || d.state.page || 1, true)
+    if(d.document.file_type==='pdf'&&!highlight.value){mode.value='pdf'}
   } catch (e) {
     error.value = errorText(e)
   }
@@ -218,19 +221,43 @@ async function renderPdf() {
       } catch {}
     }
     const p = await pdf.getPage(pageNo.value)
-    const viewport = p.getViewport({ scale: scale.value })
+    const raw=p.getViewport({scale:1})
+    const available=Math.max(265,(pdfSurface.value?.clientWidth||700)-56)
+    const displayScale=Math.min(available/raw.width,1.35)*scale.value/1.15
+    const ratio=Math.min(2,window.devicePixelRatio||1)
+    const viewport = p.getViewport({ scale: displayScale*ratio })
     await nextTick()
     const c = pdfCanvas.value
     if (!c) return
-    c.width = viewport.width
-    c.height = viewport.height
+    c.width = Math.round(viewport.width)
+    c.height = Math.round(viewport.height)
+    c.style.width=Math.round(viewport.width/ratio)+'px'
+    c.style.height=Math.round(viewport.height/ratio)+'px'
     renderTask = p.render({ canvas: c, canvasContext: c.getContext('2d')!, viewport })
     await renderTask.promise
+    renderThumbnails()
   } catch (e: any) {
     if (e.name !== 'RenderingCancelledException') pdfError.value = errorText(e)
   } finally {
     pdfLoading.value = false
   }
+}
+let thumbnailsRunning=false
+async function renderThumbnails(){
+  if(!pdf||thumbnailsRunning)return
+  const document=pdf
+  thumbnailsRunning=true
+  try{
+    const first=Math.max(1,pageNo.value-4),last=Math.min(document.numPages,pageNo.value+8)
+    for(let i=first;i<=last;i++){
+      if(pdf!==document)break
+      if(thumbs.value[i])continue
+      const p=await document.getPage(i),v=p.getViewport({scale:.15}),c=window.document.createElement('canvas')
+      c.width=Math.round(v.width);c.height=Math.round(v.height)
+      await p.render({canvas:c,canvasContext:c.getContext('2d')!,viewport:v}).promise
+      if(pdf===document)thumbs.value={...thumbs.value,[i]:c.toDataURL('image/png')}
+    }
+  }catch{} finally{thumbnailsRunning=false}
 }
 function selectText() {
   const sel = window.getSelection()
