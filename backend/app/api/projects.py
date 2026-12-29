@@ -122,6 +122,7 @@ def delete_project(project_id: int, user: dict = Depends(current_user), conn: sq
         (settings.upload_dir / name).unlink(missing_ok=True)
     for strategy in ingest.STRATEGIES:
         (settings.vector_dir / f"project-{project_id}-{strategy}.npz").unlink(missing_ok=True)
+        (settings.vector_dir / f"semantic-{project_id}-{strategy}.npz").unlink(missing_ok=True)
     return {"ok": True}
 
 

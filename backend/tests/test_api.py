@@ -167,8 +167,14 @@ def test_delete_project_removes_citations_and_knowledge(client, alice):
                          headers=alice).json()
     assert answer["citations"]
     assert client.get(f"{API}/projects/{project_id}/graph", headers=alice).status_code == 200
+    from app.config import settings
+    semantic_files = [settings.vector_dir / f"semantic-{project_id}-{s}.npz" for s in ("fixed", "structural")]
+    for path in semantic_files:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"stale")
     response = client.delete(f"{API}/projects/{project_id}", headers=alice)
     assert response.status_code == 200, response.text
+    assert not any(path.exists() for path in semantic_files)
     assert client.get(f"{API}/projects/{project_id}", headers=alice).status_code == 404
     assert client.post(f"{API}/projects/{project_id}/search", json={"query": "in-batch negatives"}, headers=alice).status_code == 404
 
