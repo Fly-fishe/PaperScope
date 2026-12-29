@@ -116,6 +116,7 @@ def main():
     r = c.post("/auth/register", json={"username": f"tester_{rnd}", "email": email, "password": "password123"})
     check("AUTH-01", "注册新账号成功", r.status_code == 201 and "token" in r.json(), r.text[:200])
     main_h = {"Authorization": "Bearer " + r.json()["token"]}
+    llm_on = c.get("/system", headers=main_h).json().get("engines", {}).get("llm", False)
     r = c.post("/auth/register", json={"username": f"tester2_{rnd}", "email": email, "password": "password123"})
     check("AUTH-02", "重复邮箱注册拒绝", r.status_code == 409, r.status_code)
     r = c.post("/auth/register", json={"username": f"short_{rnd}", "email": f"short_{rnd}@example.test", "password": "123"})
@@ -334,8 +335,15 @@ def main():
     r = c.get(f"{P}/evidence/not-a-real-evidence-id", headers=main_h)
     check("ANS-17", "不存在的证据 ID 返回 404", r.status_code == 404, r.status_code)
     r = c.post(f"{P}/answers", json={"question": "What are in-batch negatives in dual encoder training?", "engine": "llm"}, headers=main_h)
-    check("ANS-18", "未配置 LLM 时 engine=llm 有明确状态", r.status_code == 200 and r.json().get("status") in {"answered", "insufficient_evidence", "model_unavailable"},
-          (r.status_code, r.json().get("status"), r.text[:150]))
+    if llm_on:
+        aj = r.json() if r.status_code == 200 else {}
+        check("ANS-18", "已配置 LLM 时 engine=llm 返回有效状态且引用通过校验",
+              r.status_code == 200 and aj.get("status") in {"answered", "insufficient_evidence"}
+              and all(x.get("verified") for x in aj.get("citations", [])),
+              (r.status_code, aj.get("status"), r.text[:150]))
+    else:
+        check("ANS-18", "未配置 LLM 时 engine=llm 有明确状态", r.status_code == 200 and r.json().get("status") in {"answered", "insufficient_evidence", "model_unavailable"},
+              (r.status_code, r.json().get("status"), r.text[:150]))
     r = c.post(f"{P}/answers", json={"question": "What are in-batch negatives in dual encoder training?"}, headers=viewer_h)
     check("ANS-19", "只读成员不能提问 403", r.status_code == 403, r.status_code)
     r = c.delete(f"{P}/conversations/{conv_id}", headers=main_h)
@@ -466,7 +474,8 @@ def main():
     check("KG-19", "研究洞察返回年度分布/主题覆盖", r.status_code == 200 and r.json().get("yearly") and "coverage" in r.json(), r.status_code)
     r = c.get(f"{P}/knowledge/status", headers=main_h)
     stt = r.json()
-    check("KG-20", "知识状态统计节点/关系/页面数", r.status_code == 200 and stt.get("nodes", 0) > 0 and stt.get("pages", 0) > 0 and stt.get("model") is False,
+    check("KG-20", "知识状态统计节点/关系/页面数且模型状态与配置一致",
+          r.status_code == 200 and stt.get("nodes", 0) > 0 and stt.get("pages", 0) > 0 and stt.get("model") is llm_on,
           (r.status_code, str(stt)[:200]))
 
     # 编辑 Wiki 与链接
@@ -557,7 +566,13 @@ def main():
 
     # ---------------- JOBS / EXTERNAL ----------------
     r = c.post(f"{P}/knowledge/ingest", json={"document_ids": [dense_id]}, headers=main_h)
-    check("JOB-01", "未配置 LLM 时知识抽取返回 409 model_unavailable", r.status_code == 409 and code(r) == "model_unavailable", (r.status_code, code(r)))
+    if llm_on:
+        job = r.json() if r.status_code in {200, 201, 202} else {}
+        check("JOB-01", "已配置 LLM 时知识抽取任务可创建",
+              r.status_code in {200, 201, 202} and bool(job.get("id") or job.get("job_id")),
+              (r.status_code, r.text[:150]))
+    else:
+        check("JOB-01", "未配置 LLM 时知识抽取返回 409 model_unavailable", r.status_code == 409 and code(r) == "model_unavailable", (r.status_code, code(r)))
     r = c.get(f"{P}/knowledge/jobs", headers=main_h)
     check("JOB-02", "知识任务列表可查询", r.status_code == 200 and isinstance(r.json(), list), r.status_code)
     r = c.post(f"{P}/knowledge/jobs/999999/cancel", headers=main_h)

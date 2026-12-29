@@ -95,6 +95,7 @@ def main():
     c = httpx.Client(base_url=BASE, timeout=180)
     r = c.post("/auth/register", json={"username": f"inno_{rnd}", "email": f"inno_{rnd}@example.test", "password": "password123"})
     h = {"Authorization": "Bearer " + r.json()["token"]}
+    llm_on = c.get("/system", headers=h).json().get("engines", {}).get("llm", False)
     pid = c.post("/projects", json={"name": f"INNO 创新点验证 {rnd}"}, headers=h).json()["id"]
     P = f"/projects/{pid}"
     files = [("files", (name, text.encode(), "text/markdown")) for name, text in DOCS.items()]
@@ -181,8 +182,14 @@ def main():
 
     cn = c.post(f"{P}/search", json={"query": "零样本设置下稠密检索的召回率表现如何？", "method": "evidence", "k": 5, "query_mode": "auto"}, headers=h).json()
     qn = cn.get("query_normalization", {})
-    check("INNO-09", "无 LLM 时中文查询自动回退规则规范化",
-          qn.get("mode") == "rules" and qn.get("fallback") is True and cn["effective_query"] == cn["original_query"], qn)
+    if llm_on:
+        check("INNO-09", "配置 LLM 时中文查询经大模型规范化为英文并抽取需求槽位",
+              qn.get("mode") == "llm" and qn.get("fallback") is False
+              and cn["effective_query"] != cn["original_query"] and cn["effective_query"].isascii()
+              and len(cn.get("evidence_trace", {}).get("requirements", [])) > 0, (qn, cn.get("evidence_trace", {}).get("requirements")))
+    else:
+        check("INNO-09", "无 LLM 时中文查询自动回退规则规范化",
+              qn.get("mode") == "rules" and qn.get("fallback") is True and cn["effective_query"] == cn["original_query"], qn)
 
     budget_ok = trace["token_budget"] == 5 * 550 and trace["estimated_tokens"] <= trace["token_budget"]
     sum_tokens = sum(x["estimated_tokens"] for x in s1["results"])
