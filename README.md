@@ -8,7 +8,7 @@
 > **实现状态（2026-12-17）**：五个模块的 Web 系统已实现（`backend/` FastAPI + `frontend/` Vue 3），含权限隔离、14 篇演示论文、可复现实验和测试。
 > 安装运行、架构与接口见 [docs/系统说明.md](docs/系统说明.md)，实验结果与局限见 [docs/实验报告.md](docs/实验报告.md)。下文为原项目方案，保留不变。
 
-> **分支补充（2026-12-29，`fix/project-delete-citations`，提交人：dandan-xxy）**：修复 6 个缺陷（删除项目/会话 500、综述页窄屏溢出、语义缓存残留、下拉控件缺名称与主题对比度不足），补充 API、创新点、UI、语义基线、DeepSeek、评测、迁移、并发与可访问性等 360+ 项自动化检查并全部通过；接入 BGE 语义基线与 DeepSeek，完成 39 篇语料 13 种方法消融实验。细节见 [docs/PaperScope_缺陷记录.md](docs/PaperScope_缺陷记录.md) 与 [docs/PaperScope_测试用例.md](docs/PaperScope_测试用例.md)。
+> **分支补充（2026-12-29，`fix/project-delete-citations`，提交人：dandan-xxy）**：修复 7 个缺陷（删除项目/会话 500、阅读器无法滚动、综述页窄屏溢出、语义缓存残留、下拉控件缺名称与主题对比度不足），补充 API、创新点、UI、语义基线、DeepSeek、评测、迁移、并发与可访问性等 360+ 项自动化检查并全部通过；接入 BGE 语义基线与 DeepSeek，完成 39 篇语料 13 种方法消融实验。细节见 [docs/PaperScope_缺陷记录.md](docs/PaperScope_缺陷记录.md) 与 [docs/PaperScope_测试用例.md](docs/PaperScope_测试用例.md)。
 
 ## 1. 项目主题
 

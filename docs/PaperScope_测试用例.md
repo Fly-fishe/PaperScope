@@ -19,7 +19,7 @@
 | 边界/权限/安全测试（EDGE/PERM/SEC） | 58 | 58 通过 | `scripts/edge_security_check.py`：空状态与输入边界、多格式导入与失败状态、角色权限矩阵、注入/XSS 存储/响应头/错误泄露/IDOR |
 | 演示流程冒烟（smoke_demo） | 1 套 | 通过 | 14/14 篇文献、219 页；7 道问答（含 1 道正确拒答）、1 次比较、1 次综述与趋势 |
 | 前端构建检查 | 1 | 通过 | `vue-tsc --noEmit && vite build` |
-| 浏览器 UI 用例（UI-01..UI-20） | 20 | 20 通过 | `tests/e2e/ui_acceptance_flow.py`（Playwright + Chrome）20/20；另 `v2_flow.py`、`light_fusion_flow.py`、`smoke_demo.py` 通过，覆盖 UI-03/UI-17 及深度交互 |
+| 浏览器 UI 用例（UI-01..UI-20） | 20 | 20 通过 | `tests/e2e/ui_acceptance_flow.py`（Playwright + Chrome，含阅读器滚动回归）20/20；另 `v2_flow.py`、`light_fusion_flow.py`、`smoke_demo.py` 通过，覆盖 UI-03/UI-17 及深度交互 |
 | 语义基线专项（SEM） | 12 | 12 通过 | `scripts/semantic_check.py`：模型清单校验、索引构建、semantic/evidence_semantic 检索、引用校验、过期重建 |
 | LLM 专项（LLM，DeepSeek） | 12 | 12 通过 | `scripts/llm_check.py`：中英文问答、拒答、查询规范化、LLM 观点比较、知识抽取与审核、evidence_semantic + LLM |
 | 评测管理链路（EVAL） | 10 | 10 通过 | `scripts/evaluation_check.py` 9 项 + 评测页面渲染 1 项；管理员触发 `run_all.py` 并校验结果结构/数值 |
@@ -38,6 +38,7 @@
 | BUG-004 | 删除项目未清理语义索引缓存，项目 ID 复用后误报 semantic=true | S3 一般 | 已关闭 | `3f054ac` | pytest 删除回归、SEM、KG-20 |
 | BUG-005 | 下拉控件缺少可访问名称、问答页缺少 h1/h2 标题 | S4 轻微 | 已关闭 | `43c3f2c` | A11Y-02、A11Y-06 |
 | BUG-006 | 浅色主题多处文本对比度不满足 WCAG AA | S4 轻微 | 已关闭 | `43c3f2c` | A11Y-05 |
+| BUG-007 | 阅读器桌面端无法上下滚动（内容被裁切） | S2 严重 | 已关闭 | `246f1e9` | UI-18 |
 
 ## 用例执行约定
 
@@ -295,7 +296,7 @@ cd ~/Downloads/PaperScope
 | UI-15 | 知识图谱页 | 打开图谱：缩放/平移/布局切换/点选节点；查看节点详情与关系来源；保存视图；全屏；移动端宽度 | 图谱渲染正常，选中节点显示 Wiki 当前修订、回链与证据入口；视图可保存 | 通过 |
 | UI-16 | Wiki 页 | 新建/编辑 Wiki 页面（含 [[内部链接]]）；查看回链与修订历史；运行一致性检查；导出 Vault | 编辑生成新修订；回链更新；导出 ZIP 可下载 | 通过 |
 | UI-17 | Wiki 检索融合与提案审核 | 用 method=wiki 检索；从检索结果"补充 Wiki"提交提案；在审核界面接受/拒绝 | 提案进入待审核列表；接受后 Wiki 正文更新并可被检索命中 | 通过 |
-| UI-18 | 阅读器 | 打开 PDF：翻页、缩放、缩略图；选中文本创建笔记；编辑/删除笔记；切换原排版/文本模式 | PDF 正常渲染；笔记带证据定位；刷新后进度与笔记保留 | 通过 |
+| UI-18 | 阅读器 | 打开 PDF：翻页、缩放、缩略图、上下滚动；选中文本创建笔记；编辑/删除笔记；切换原排版/文本模式 | PDF 正常渲染且可上下滚动；笔记带证据定位；刷新后进度与笔记保留 | 通过 |
 | UI-19 | 洞察页/研究页 | 查看年度分布、主题覆盖、证据矩阵与文献对照 | 数据与文献元数据一致；空数据有占位提示 | 通过 |
 | UI-20 | 权限与窄屏 | outsider 登录看不到项目；viewer 登录隐藏写操作；390px 宽度浏览各页面 | 权限界面正确；窄屏无横向溢出、主要操作可达 | 通过 |
 
