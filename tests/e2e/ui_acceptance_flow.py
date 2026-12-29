@@ -256,7 +256,28 @@ def main():
                 raise AssertionError("no pdf document in demo project")
             page.goto(base + f"/projects/{dpid}/reader/{pdf_doc['id']}")
             expect(page.locator(".pdf-surface canvas").first).to_be_visible(timeout=30000)
-        step("UI-18", "阅读器 PDF 渲染（翻页/笔记交互见 v2_flow / light_fusion_flow）", ui18, page, base)
+            page.wait_for_timeout(500)
+            content = page.locator(".reader-content")
+            size = content.evaluate("el => ({sh: el.scrollHeight, ch: el.clientHeight})")
+            if size["sh"] <= size["ch"]:
+                raise AssertionError(f"reader content is not scrollable: {size}")
+            box = content.bounding_box()
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.mouse.wheel(0, 500)
+            page.wait_for_timeout(300)
+            scroll_top = content.evaluate("el => el.scrollTop")
+            if scroll_top <= 0:
+                raise AssertionError(f"reader did not scroll on wheel: scrollTop={scroll_top}")
+            page.get_by_role("button", name="原文文本").click()
+            expect(page.locator(".reader-text")).to_be_visible(timeout=10000)
+            content.evaluate("el => el.scrollTo(0, 0)")
+            box = content.bounding_box()
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.mouse.wheel(0, 500)
+            page.wait_for_timeout(300)
+            if content.evaluate("el => el.scrollTop") <= 0:
+                raise AssertionError("reader text mode did not scroll on wheel")
+        step("UI-18", "阅读器 PDF/文本渲染与上下滚动（翻页/笔记交互见 v2_flow / light_fusion_flow）", ui18, page, base)
 
         # UI-19 insights and research
         def ui19():
