@@ -32,12 +32,12 @@
 
 | 缺陷编号 | 标题 | 严重级别 | 状态 | 修复提交 | 回归用例 |
 |---|---|---|---|---|---|
-| BUG-001 | 删除含问答记录的项目返回 500（外键约束失败） | S2 严重 | 已关闭 | `59aa758` | PROJ-14、pytest `test_delete_project_removes_citations_and_knowledge` |
-| BUG-002 | 删除含引用回答的会话返回 500（外键约束失败） | S2 严重 | 已关闭 | `f27fab8` | ANS-20、pytest `test_delete_conversation_with_citations` |
-| BUG-003 | 综述页在 390px 窄屏下横向溢出 | S3 一般 | 已关闭 | `7f66fbc` | UI-20c、A11Y-07 |
-| BUG-004 | 删除项目未清理语义索引缓存，项目 ID 复用后误报 semantic=true | S3 一般 | 已关闭 | `68d1828` | pytest 删除回归、SEM、KG-20 |
-| BUG-005 | 下拉控件缺少可访问名称、问答页缺少 h1/h2 标题 | S4 轻微 | 已关闭 | `7f66fbc` | A11Y-02、A11Y-06 |
-| BUG-006 | 浅色主题多处文本对比度不满足 WCAG AA | S4 轻微 | 已关闭 | `7f66fbc` | A11Y-05 |
+| BUG-001 | 删除含问答记录的项目返回 500（外键约束失败） | S2 严重 | 已关闭 | `709f476` | PROJ-14、pytest `test_delete_project_removes_citations_and_knowledge` |
+| BUG-002 | 删除含引用回答的会话返回 500（外键约束失败） | S2 严重 | 已关闭 | `136e59f` | ANS-20、pytest `test_delete_conversation_with_citations` |
+| BUG-003 | 综述页在 390px 窄屏下横向溢出 | S3 一般 | 已关闭 | `43c3f2c` | UI-20c、A11Y-07 |
+| BUG-004 | 删除项目未清理语义索引缓存，项目 ID 复用后误报 semantic=true | S3 一般 | 已关闭 | `3f054ac` | pytest 删除回归、SEM、KG-20 |
+| BUG-005 | 下拉控件缺少可访问名称、问答页缺少 h1/h2 标题 | S4 轻微 | 已关闭 | `43c3f2c` | A11Y-02、A11Y-06 |
+| BUG-006 | 浅色主题多处文本对比度不满足 WCAG AA | S4 轻微 | 已关闭 | `43c3f2c` | A11Y-05 |
 
 ## 用例执行约定
 
