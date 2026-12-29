@@ -1,56 +1,84 @@
+import { t } from './i18n'
+
 export const STATUS: Record<string, { text: string; type: 'success' | 'warning' | 'danger' | 'info' | 'primary' }> = {
-  queued: { text: '排队中', type: 'info' },
-  running: { text: '解析中', type: 'warning' },
-  indexed: { text: '已索引', type: 'success' },
-  failed: { text: '失败', type: 'danger' },
-  completed: { text: '完成', type: 'success' },
+  queued: { get text() { return t('排队中', 'Queued') }, type: 'info' },
+  running: { get text() { return t('解析中', 'Parsing') }, type: 'warning' },
+  indexed: { get text() { return t('已索引', 'Indexed') }, type: 'success' },
+  failed: { get text() { return t('失败', 'Failed') }, type: 'danger' },
+  completed: { get text() { return t('完成', 'Completed') }, type: 'success' },
 }
 
 export const QTYPE: Record<string, string> = {
-  factual: '事实型', comparative: '对比型', survey: '综述型', controversial: '争议型',
+  get factual() { return t('事实型', 'Factual') },
+  get comparative() { return t('对比型', 'Comparative') },
+  get survey() { return t('综述型', 'Survey') },
+  get controversial() { return t('争议型', 'Controversial') },
 }
 
 export const METHOD: Record<string, string> = {
-  bm25: 'BM25 全文', dense: '潜语义向量', fixed: '固定权重融合', dynamic: '动态融合（改进）',
-  dense_lsa: '潜语义向量', fixed_fusion: '固定权重融合', dynamic_default: '动态融合（默认权重）',
-  dynamic_tuned: '动态融合（开发集调参）', dynamic_no_expansion: '消融：去掉查询扩展',
-  dynamic_no_metadata: '消融：去掉元数据分', dynamic_with_references: '消融：保留参考文献块',
+  get bm25() { return t('BM25 全文', 'BM25 full-text') },
+  get dense() { return t('潜语义向量', 'Latent semantic vectors') },
+  get fixed() { return t('固定权重融合', 'Fixed-weight fusion') },
+  get dynamic() { return t('动态融合（改进）', 'Dynamic fusion (improved)') },
+  get dense_lsa() { return t('潜语义向量', 'Latent semantic vectors') },
+  get fixed_fusion() { return t('固定权重融合', 'Fixed-weight fusion') },
+  get dynamic_default() { return t('动态融合（默认权重）', 'Dynamic fusion (default weights)') },
+  get dynamic_tuned() { return t('动态融合（开发集调参）', 'Dynamic fusion (dev-tuned)') },
+  get dynamic_no_expansion() { return t('消融：去掉查询扩展', 'Ablation: no query expansion') },
+  get dynamic_no_metadata() { return t('消融：去掉元数据分', 'Ablation: no metadata score') },
+  get dynamic_with_references() { return t('消融：保留参考文献块', 'Ablation: keep reference chunks') },
 }
 
 export const STANCE: Record<string, { text: string; color: string }> = {
-  support: { text: '支持', color: '#1f9d55' },
-  partial_support: { text: '部分支持', color: '#7cbf5a' },
-  neutral: { text: '中立', color: '#8a94a6' },
-  conditional_refute: { text: '条件性反驳', color: '#e08a1e' },
-  refute: { text: '明确反驳', color: '#d64545' },
-  insufficient: { text: '证据不足', color: '#c4cad6' },
+  support: { get text() { return t('支持', 'Support') }, color: '#1f9d55' },
+  partial_support: { get text() { return t('部分支持', 'Partial support') }, color: '#7cbf5a' },
+  neutral: { get text() { return t('中立', 'Neutral') }, color: '#8a94a6' },
+  conditional_refute: { get text() { return t('条件性反驳', 'Conditional refute') }, color: '#e08a1e' },
+  refute: { get text() { return t('明确反驳', 'Refute') }, color: '#d64545' },
+  insufficient: { get text() { return t('证据不足', 'Insufficient evidence') }, color: '#c4cad6' },
 }
 
 export const CONFLICT: Record<string, { text: string; type: 'success' | 'warning' | 'danger' | 'info' }> = {
-  none: { text: '无明显争议', type: 'success' },
-  mild: { text: '轻度争议', type: 'info' },
-  moderate: { text: '中度争议', type: 'warning' },
-  high: { text: '高度争议', type: 'danger' },
-  insufficient: { text: '证据不足', type: 'info' },
+  none: { get text() { return t('无明显争议', 'No notable conflict') }, type: 'success' },
+  mild: { get text() { return t('轻度争议', 'Mild conflict') }, type: 'info' },
+  moderate: { get text() { return t('中度争议', 'Moderate conflict') }, type: 'warning' },
+  high: { get text() { return t('高度争议', 'High conflict') }, type: 'danger' },
+  insufficient: { get text() { return t('证据不足', 'Insufficient evidence') }, type: 'info' },
 }
 
 export const TREND: Record<string, { text: string; type: 'success' | 'warning' | 'danger' | 'info' }> = {
-  emerging: { text: '新兴', type: 'success' },
-  stable: { text: '稳定', type: 'info' },
-  declining: { text: '衰减', type: 'warning' },
-  insufficient: { text: '证据不足', type: 'info' },
+  emerging: { get text() { return t('新兴', 'Emerging') }, type: 'success' },
+  stable: { get text() { return t('稳定', 'Stable') }, type: 'info' },
+  declining: { get text() { return t('衰减', 'Declining') }, type: 'warning' },
+  insufficient: { get text() { return t('证据不足', 'Insufficient evidence') }, type: 'info' },
 }
 
 export const COMPONENT: Record<string, string> = {
-  relevance: '证据相关度', agreement: '跨文献一致性', diversity: '独立来源', quality: '来源质量', coverage: '引用覆盖',
+  get relevance() { return t('证据相关度', 'Evidence relevance') },
+  get agreement() { return t('跨文献一致性', 'Cross-document agreement') },
+  get diversity() { return t('独立来源', 'Independent sources') },
+  get quality() { return t('来源质量', 'Source quality') },
+  get coverage() { return t('引用覆盖', 'Citation coverage') },
 }
 
 export const SECTION: Record<string, string> = {
-  abstract: '摘要', introduction: '引言', method: '方法', results: '实验/结果', related: '相关工作',
-  conclusion: '结论', limitations: '局限', appendix: '附录', references: '参考文献', body: '正文',
+  get abstract() { return t('摘要', 'Abstract') },
+  get introduction() { return t('引言', 'Introduction') },
+  get method() { return t('方法', 'Method') },
+  get results() { return t('实验/结果', 'Results') },
+  get related() { return t('相关工作', 'Related work') },
+  get conclusion() { return t('结论', 'Conclusion') },
+  get limitations() { return t('局限', 'Limitations') },
+  get appendix() { return t('附录', 'Appendix') },
+  get references() { return t('参考文献', 'References') },
+  get body() { return t('正文', 'Body') },
 }
 
-export const UNIT: Record<string, string> = { pdf_page: '页', slide: '幻灯片', section: '节' }
+export const UNIT: Record<string, string> = {
+  get pdf_page() { return t('页', 'page') },
+  get slide() { return t('幻灯片', 'slide') },
+  get section() { return t('节', 'section') },
+}
 
 export function pct(value: number | null | undefined, digits = 1) {
   return value === null || value === undefined ? '—' : `${(value * 100).toFixed(digits)}%`

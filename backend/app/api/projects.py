@@ -47,9 +47,18 @@ def list_projects(user: dict = Depends(current_user), conn: sqlite3.Connection =
     return db.rows(conn, PROJECT_STATS + " ORDER BY last_activity DESC", (user["id"],))
 
 
-def _create(conn: sqlite3.Connection, user: dict, name: str, description: str) -> int:
-    project_id = conn.execute("INSERT INTO projects(name, description, owner_id) VALUES (?, ?, ?)",
-                              (name, description, user["id"])).lastrowid
+def _create(
+    conn: sqlite3.Connection,
+    user: dict,
+    name: str,
+    description: str,
+    name_en: str | None = None,
+    description_en: str | None = None,
+) -> int:
+    project_id = conn.execute(
+        "INSERT INTO projects(name, description, owner_id, name_en, description_en) VALUES (?, ?, ?, ?, ?)",
+        (name, description, user["id"], name_en, description_en),
+    ).lastrowid
     conn.execute("INSERT INTO project_members(project_id, user_id, role) VALUES (?, ?, 'owner')", (project_id, user["id"]))
     db.audit(conn, user["id"], project_id, "project.create")
     return project_id
@@ -68,8 +77,17 @@ def import_demo(background: BackgroundTasks, user: dict = Depends(current_user),
     available = [entry for entry in manifest if (settings.demo_papers_dir / entry["file"]).is_file()]
     if not available:
         raise api_error(404, "demo_papers_missing", "Demo papers are missing. Run scripts/fetch_demo_papers.py first.")
-    project_id = _create(conn, user, "检索增强生成（RAG）文献库",
-                         f"{len(available)} 篇检索与检索增强生成论文（2020–2024），用于演示五个模块。")
+    project_id = _create(
+        conn,
+        user,
+        "检索增强生成（RAG）文献库",
+        f"{len(available)} 篇检索与检索增强生成论文（2020–2024），用于演示五个模块。",
+        name_en="Retrieval-Augmented Generation (RAG) Literature Library",
+        description_en=(
+            f"{len(available)} retrieval and retrieval-augmented generation papers (2020–2024) "
+            "for demonstrating the five modules."
+        ),
+    )
     tasks = []
     for entry in available:
         data = (settings.demo_papers_dir / entry["file"]).read_bytes()
@@ -96,6 +114,10 @@ def update_project(project_id: int, body: ProjectPatch, user: dict = Depends(cur
                    conn: sqlite3.Connection = Depends(get_conn)):
     require_project(conn, user, project_id, "owner")
     changes = body.model_dump(exclude_none=True)
+    if "name" in changes:
+        changes["name_en"] = None
+    if "description" in changes:
+        changes["description_en"] = None
     if changes:
         conn.execute(f"UPDATE projects SET {', '.join(f'{k} = ?' for k in changes)}, updated_at = datetime('now') "
                      f"WHERE id = ?", (*changes.values(), project_id))

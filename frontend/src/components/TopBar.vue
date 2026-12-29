@@ -2,17 +2,18 @@
   <header class="topbar">
     <router-link to="/" class="brand">
       <span class="logo">PS</span>
-      <span class="name">PaperScope · 科研工作台</span>
+      <span class="name">{{ t('PaperScope · 科研工作台', 'PaperScope · Research workbench') }}</span>
     </router-link>
     <slot />
     <div class="spacer" />
-    <router-link to="/evaluation" class="link">实验评价</router-link>
+    <LocaleSwitch />
+    <router-link to="/evaluation" class="link">{{ t('实验评价', 'Evaluation') }}</router-link>
     <el-dropdown v-if="session.user" trigger="click" @command="onCommand">
       <span class="user">{{ session.user.username }}<el-icon><ArrowDown /></el-icon></span>
       <template #dropdown>
         <el-dropdown-menu>
           <el-dropdown-item disabled>{{ session.user.email }}</el-dropdown-item>
-          <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
+          <el-dropdown-item command="logout" divided>{{ t('退出登录', 'Sign out') }}</el-dropdown-item>
         </el-dropdown-menu>
       </template>
     </el-dropdown>
@@ -23,6 +24,8 @@
 import { ArrowDown } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import { api, session, setSession } from '../api'
+import { t } from '../i18n'
+import LocaleSwitch from './LocaleSwitch.vue'
 
 const router = useRouter()
 

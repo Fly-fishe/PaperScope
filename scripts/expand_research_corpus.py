@@ -103,7 +103,11 @@ def main():
         name = "PaperScope 3.0 · RAG 科研开发文献库"
         project = db.row(conn, "SELECT id FROM projects WHERE name=? AND owner_id=?", (name, user["id"]))
         if not project:
-            project_id = conn.execute("INSERT INTO projects(name,description,owner_id) VALUES(?,?,?)", (name, "公开论文扩展语料；探索性工程测试，未冻结正式评测。", user["id"])).lastrowid
+            project_id = conn.execute(
+                "INSERT INTO projects(name,description,owner_id,name_en,description_en) VALUES(?,?,?,?,?)",
+                (name, "公开论文扩展语料；探索性工程测试，未冻结正式评测。", user["id"],
+                 "PaperScope 3.0 · RAG Research Corpus", "Extended public-paper corpus; exploratory engineering test, not a frozen benchmark."),
+            ).lastrowid
             conn.execute("INSERT INTO project_members(project_id,user_id,role) VALUES(?,?,'owner')", (project_id,user["id"]))
         else:
             project_id = project["id"]

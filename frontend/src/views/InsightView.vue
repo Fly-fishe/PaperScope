@@ -3,51 +3,51 @@
     <div class="view-heading">
       <div>
         <div class="eyebrow">RESEARCH INTELLIGENCE</div>
-        <h1>研究洞察</h1>
-        <p>探索当前文献库的主题覆盖、发表时间与可核验的跨论文证据。</p>
+        <h1>{{ t('研究洞察', 'Research insights') }}</h1>
+        <p>{{ t('探索当前文献库的主题覆盖、发表时间与可核验的跨论文证据。', 'Explore topic coverage, publication timeline and verifiable cross-paper evidence in this library.') }}</p>
       </div>
-      <el-button @click="router.push(base + '/review')">打开综述工作台 ↗</el-button>
+      <el-button @click="router.push(base + '/review')">{{ t('打开综述工作台 ↗', 'Open review workbench ↗') }}</el-button>
     </div>
     <div v-if="error" class="notice">{{ error }}</div>
     <div class="overview-stats">
       <div class="overview-stat">
-        <span>项目文献</span><b>{{ docs.length }}</b
-        ><small>实际导入资料</small>
+        <span>{{ t('项目文献', 'Project documents') }}</span><b>{{ docs.length }}</b
+        ><small>{{ t('实际导入资料', 'Imported materials') }}</small>
       </div>
       <div class="overview-stat">
-        <span>研究主题</span><b>{{ insight.topics.length }}</b
-        ><small>来自文献标签</small>
+        <span>{{ t('研究主题', 'Research topics') }}</span><b>{{ insight.topics.length }}</b
+        ><small>{{ t('来自文献标签', 'From paper tags') }}</small>
       </div>
       <div class="overview-stat">
-        <span>有年份记录</span><b>{{ knownYears }}</b
-        ><small>已知出版年份</small>
+        <span>{{ t('有年份记录', 'With publication year') }}</span><b>{{ knownYears }}</b
+        ><small>{{ t('已知出版年份', 'Known publication years') }}</small>
       </div>
       <div class="overview-stat">
-        <span>当前选中</span><b>{{ selected.length }}</b
-        ><small>用于证据比较</small>
+        <span>{{ t('当前选中', 'Selected') }}</span><b>{{ selected.length }}</b
+        ><small>{{ t('用于证据比较', 'For evidence comparison') }}</small>
       </div>
     </div>
     <div class="overview-grid">
       <section class="panel">
-        <div class="section-head"><h2>发表时间分布</h2></div>
+        <div class="section-head"><h2>{{ t('发表时间分布', 'Publication timeline') }}</h2></div>
         <div class="timeline-chart">
           <div v-for="y in insight.yearly" :key="y.year ?? 'unknown'" class="timeline-col">
             <b>{{ y.count }}</b
             ><button
               class="timeline-bar"
               :style="{ height: (y.count / maxCount) * 155 + 6 + 'px' }"
-              :title="(y.year || '未知') + ' 年 ' + y.count + ' 篇'"
+              :title="t('{year} 年 {n} 篇', '{year} · {n} papers', { year: y.year || t('未知', 'Unknown'), n: y.count })"
               @click="yearFilter = y.year"
             ></button
-            ><span>{{ y.year || '未知' }}</span>
+            ><span>{{ y.year || t('未知', 'Unknown') }}</span>
           </div>
         </div>
-        <p class="subtle">数量仅表示当前库中的年度文献分布。</p>
+        <p class="subtle">{{ t('数量仅表示当前库中的年度文献分布。', 'Counts show only the yearly document distribution within this library.') }}</p>
       </section>
       <section class="panel">
         <div class="section-head">
-          <h2>研究主题地图</h2>
-          <button class="text-action" @click="router.push(base + '/graph')">知识图谱 ↗</button>
+          <h2>{{ t('研究主题地图', 'Research topic map') }}</h2>
+          <button class="text-action" @click="router.push(base + '/graph')">{{ t('知识图谱 ↗', 'Knowledge graph ↗') }}</button>
         </div>
         <button
           v-for="t in insight.topics.slice(0, 10)"
@@ -59,16 +59,16 @@
           <div><i :style="{ width: (t.documents / maxTopic) * 100 + '%' }"></i></div>
           <b>{{ t.documents }}</b>
         </button>
-        <div v-if="!insight.topics.length" class="empty">暂无主题标签</div>
+        <div v-if="!insight.topics.length" class="empty">{{ t('暂无主题标签', 'No topic tags yet') }}</div>
       </section>
     </div>
     <section class="panel" style="margin-bottom: 15px">
-      <div class="section-head"><h2>主题 × 年度覆盖矩阵</h2></div>
+      <div class="section-head"><h2>{{ t('主题 × 年度覆盖矩阵', 'Topic × year coverage matrix') }}</h2></div>
       <div class="coverage-wrap">
         <table class="coverage-table">
           <thead>
             <tr>
-              <th>研究主题</th>
+              <th>{{ t('研究主题', 'Research topic') }}</th>
               <th v-for="y in years" :key="y">{{ y }}</th>
             </tr>
           </thead>
@@ -92,33 +92,33 @@
           </tbody>
         </table>
       </div>
-      <p class="subtle">空白单元格表示当前库未记录该组合，不能据此确定领域中存在研究空白。</p>
+      <p class="subtle">{{ t('空白单元格表示当前库未记录该组合，不能据此确定领域中存在研究空白。', 'A blank cell means this library has no record for that combination; it does not prove a research gap exists.') }}</p>
     </section>
     <section class="panel">
       <div class="section-head">
-        <h2>多文献证据矩阵</h2>
+        <h2>{{ t('多文献证据矩阵', 'Multi-paper evidence matrix') }}</h2>
         <span v-if="yearFilter" class="type-pill"
-          >{{ yearFilter }} 年 <button class="icon-action" @click="yearFilter = null">×</button></span
+          >{{ t('{year} 年', 'Year {year}', { year: yearFilter }) }} <button class="icon-action" @click="yearFilter = null">×</button></span
         >
       </div>
-      <p class="subtle">选择文献，对照其结构化原文摘录。缺失信息单独展示。</p>
+      <p class="subtle">{{ t('选择文献，对照其结构化原文摘录。缺失信息单独展示。', 'Select papers to compare their structured source excerpts. Missing information is shown separately.') }}</p>
       <div class="row">
         <el-select
           v-model="selected"
           multiple
           filterable
           collapse-tags
-          placeholder="选择待比较论文"
+          :placeholder="t('选择待比较论文', 'Select papers to compare')"
           style="width: min(600px, 100%)"
           ><el-option v-for="d in availableDocs" :key="d.id" :label="d.title" :value="d.id" /></el-select
-        ><el-button type="primary" :disabled="!selected.length" :loading="loading" @click="matrix">生成矩阵</el-button
-        ><el-button v-if="result" @click="exportMatrix">导出 Markdown</el-button>
+        ><el-button type="primary" :disabled="!selected.length" :loading="loading" @click="matrix">{{ t('生成矩阵', 'Generate matrix') }}</el-button
+        ><el-button v-if="result" @click="exportMatrix">{{ t('导出 Markdown', 'Export Markdown') }}</el-button>
       </div>
       <div v-if="result" class="coverage-wrap">
         <table class="matrix-table">
           <thead>
             <tr>
-              <th>维度</th>
+              <th>{{ t('维度', 'Dimension') }}</th>
               <th v-for="p in result.papers" :key="p.id">
                 <button class="text-action" @click="router.push(base + '/reader/' + p.id)">{{ p.title }} ↗</button>
               </th>
@@ -126,21 +126,21 @@
           </thead>
           <tbody>
             <tr v-for="(label, k) in result.dimensions" :key="k">
-              <th>{{ label }}</th>
+              <th>{{ dimLabel(label) }}</th>
               <td v-for="p in result.papers" :key="p.id">
                 <template v-if="p.cells[k]"
                   ><p>{{ p.cells[k].excerpt.slice(0, 450) }}</p>
                   <button class="text-action" @click="source(p.cells[k])">
-                    原文第 {{ p.cells[k].page }} 页 ↗
+                    {{ t('原文第 {page} 页 ↗', 'Source p.{page} ↗', { page: p.cells[k].page }) }}
                   </button></template
-                ><span v-else class="subtle">未发现对应章节</span>
+                ><span v-else class="subtle">{{ t('未发现对应章节', 'No matching section found') }}</span>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
       <div v-if="result" class="muted-box">
-        原文摘录作为比较依据，需人工核对任务、划分、指标和实验条件。可前往图谱研究助手进行条件比较。
+        {{ t('原文摘录作为比较依据，需人工核对任务、划分、指标和实验条件。可前往图谱研究助手进行条件比较。', 'Comparisons rely on source excerpts; verify tasks, splits, metrics and experimental conditions manually. Use the Graph Research Assistant for condition-aware comparison.') }}
       </div>
     </section>
   </div>
@@ -149,6 +149,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, download, errorText } from '../api'
+import { t } from '../i18n'
 const props = defineProps<{ project: any }>(),
   router = useRouter(),
   route = useRoute(),
@@ -165,6 +166,16 @@ const insight = ref<any>({ topics: [], yearly: [], coverage: [] }),
   result = ref<any>(),
   loading = ref(false),
   error = ref('')
+const DIMENSION_EN: Record<string, string> = {
+  '研究概述': 'Overview',
+  '方法': 'Method',
+  '实验与结果': 'Results',
+  '局限': 'Limitations',
+  '结论': 'Conclusion',
+}
+function dimLabel(label: string) {
+  return t(label, DIMENSION_EN[label] ?? label)
+}
 const maxCount = computed(() => Math.max(1, ...insight.value.yearly.map((y: any) => y.count))),
   maxTopic = computed(() => Math.max(1, ...insight.value.topics.map((t: any) => t.documents))),
   years = computed(() => insight.value.yearly.map((y: any) => y.year).filter(Boolean)),
@@ -192,24 +203,24 @@ function source(c: any) {
 }
 function exportMatrix() {
   const rows = [
-    '# 多文献证据矩阵',
+    t('# 多文献证据矩阵', '# Multi-paper Evidence Matrix'),
     '',
-    '| 维度 | ' + result.value.papers.map((p: any) => p.title.replaceAll('|', ' ')).join(' | ') + ' |',
+    '| ' + t('维度', 'Dimension') + ' | ' + result.value.papers.map((p: any) => p.title.replaceAll('|', ' ')).join(' | ') + ' |',
     '| --- | ' + result.value.papers.map(() => '---').join(' | ') + ' |',
   ]
   for (const [k, label] of Object.entries(result.value.dimensions))
     rows.push(
       '| ' +
-        label +
+        dimLabel(String(label)) +
         ' | ' +
         result.value.papers
           .map((p: any) =>
-            p.cells[k] ? p.cells[k].excerpt.replace(/[|\n]/g, ' ') + ' (p. ' + p.cells[k].page + ')' : '未知',
+            p.cells[k] ? p.cells[k].excerpt.replace(/[|\n]/g, ' ') + ' (p. ' + p.cells[k].page + ')' : t('未知', 'Unknown'),
           )
           .join(' | ') +
         ' |',
     )
-  download('PaperScope-证据矩阵.md', rows.join('\n'))
+  download(`PaperScope-${t('证据矩阵', 'evidence-matrix')}.md`, rows.join('\n'))
 }
 onMounted(async () => {
   try {

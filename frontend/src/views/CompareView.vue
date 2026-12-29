@@ -2,40 +2,40 @@
   <div class="page">
     <div class="page-head">
       <div>
-        <h2>多论文观点比较与冲突分析</h2>
-        <div class="subtle">输入一个研究主张，系统在每篇论文中检索最相关的观点句，判断其与主张的关系，并按证据强度给出争议等级。</div>
+        <h2>{{ t('多论文观点比较与冲突分析', 'Multi-paper stance comparison and conflict analysis') }}</h2>
+        <div class="subtle">{{ t('输入一个研究主张，系统在每篇论文中检索最相关的观点句，判断其与主张的关系，并按证据强度给出争议等级。', 'Enter a research claim. The system retrieves the most relevant stance sentence from each paper, classifies its relation to the claim, and assigns a conflict level based on evidence strength.') }}</div>
       </div>
     </div>
     <div class="layout">
       <div class="panel form">
-        <h3>研究主张</h3>
-        <el-input v-model="claim" type="textarea" :rows="3" placeholder="例如 Dense retrievers outperform BM25 for passage retrieval." />
+        <h3>{{ t('研究主张', 'Research claim') }}</h3>
+        <el-input v-model="claim" type="textarea" :rows="3" :placeholder="t('例如 Dense retrievers outperform BM25 for passage retrieval.', 'e.g. Dense retrievers outperform BM25 for passage retrieval.')" />
         <div class="row" style="margin-top: 8px">
           <el-button v-for="s in samples" :key="s" size="small" round @click="claim = s">{{ s.slice(0, 36) }}…</el-button>
         </div>
-        <h3>选择论文（至少 2 篇）</h3>
-        <el-select v-model="selected" aria-label="选择要比较的论文" multiple filterable style="width: 100%" placeholder="选择要比较的论文">
-          <el-option v-for="d in documents" :key="d.id" :label="`${d.title}（${d.year || 'n.d.'}）`" :value="d.id" />
+        <h3>{{ t('选择论文（至少 2 篇）', 'Select papers (at least 2)') }}</h3>
+        <el-select v-model="selected" :aria-label="t('选择要比较的论文', 'Select papers to compare')" multiple filterable style="width: 100%" :placeholder="t('选择要比较的论文', 'Select papers to compare')">
+          <el-option v-for="d in documents" :key="d.id" :label="t('{title}（{year}）', '{title} ({year})', { title: d.title, year: d.year || 'n.d.' })" :value="d.id" />
         </el-select>
         <div class="row" style="margin-top: 12px">
-          <el-select v-model="engine" aria-label="比较引擎" style="width: 180px">
-            <el-option value="rules" label="规则分类器（离线）" />
-            <el-option value="llm" label="大模型分类" :disabled="!llm" />
+          <el-select v-model="engine" :aria-label="t('比较引擎', 'Comparison engine')" style="width: 180px">
+            <el-option value="rules" :label="t('规则分类器（离线）', 'Rule-based (offline)')" />
+            <el-option value="llm" :label="t('大模型分类', 'LLM classification')" :disabled="!llm" />
           </el-select>
           <div class="spacer" />
-          <el-button type="primary" :loading="busy" :disabled="claim.trim().length < 5 || selected.length < 2 || !canRun" @click="run">开始比较</el-button>
+          <el-button type="primary" :loading="busy" :disabled="claim.trim().length < 5 || selected.length < 2 || !canRun" @click="run">{{ t('开始比较', 'Start comparison') }}</el-button>
         </div>
-        <h3>历史比较</h3>
-        <div v-if="!history.length" class="subtle">暂无</div>
+        <h3>{{ t('历史比较', 'Comparison history') }}</h3>
+        <div v-if="!history.length" class="subtle">{{ t('暂无', 'None yet') }}</div>
         <div v-for="h in history" :key="h.id" class="history" @click="openRun(h.id)">
-          <el-tag size="small" :type="CONFLICT[h.level]?.type">{{ h.label }}</el-tag>
+          <el-tag size="small" :type="CONFLICT[h.level]?.type">{{ CONFLICT[h.level]?.text || h.label }}</el-tag>
           <span class="clamp">{{ h.claim }}</span>
         </div>
       </div>
 
       <div class="result">
         <el-alert v-if="error" :title="error" type="error" show-icon />
-        <div v-if="!result && !busy" class="panel empty">选择论文并输入主张后开始比较。</div>
+        <div v-if="!result && !busy" class="panel empty">{{ t('选择论文并输入主张后开始比较。', 'Select papers and enter a claim to start a comparison.') }}</div>
         <el-skeleton v-if="busy" :rows="6" animated class="panel" />
         <template v-if="result && !busy">
           <div class="panel">
@@ -43,39 +43,39 @@
               <el-tag size="large" :type="CONFLICT[result.conflict.level].type" effect="dark">{{ CONFLICT[result.conflict.level].text }}</el-tag>
               <b>{{ result.claim }}</b>
               <div class="spacer" />
-              <el-button size="small" @click="exportReport">导出报告</el-button>
+              <el-button size="small" @click="exportReport">{{ t('导出报告', 'Export report') }}</el-button>
             </div>
             <div class="basis subtle">
-              支持方权重 {{ result.conflict.basis.support_weight }} · 反驳方权重 {{ result.conflict.basis.oppose_weight }}
-              <span v-if="result.conflict.basis.balance_ratio !== undefined"> · 平衡比 {{ result.conflict.basis.balance_ratio }}</span>
-              · 有效论文 {{ result.conflict.basis.informative_papers }}/{{ result.conflict.basis.papers }}
-              · 引用核验 {{ pct(result.citation_completeness, 0) }}
+              {{ t('支持方权重 {v}', 'Support weight {v}', { v: result.conflict.basis.support_weight }) }} · {{ t('反驳方权重 {v}', 'Oppose weight {v}', { v: result.conflict.basis.oppose_weight }) }}
+              <span v-if="result.conflict.basis.balance_ratio !== undefined"> · {{ t('平衡比 {v}', 'Balance ratio {v}', { v: result.conflict.basis.balance_ratio }) }}</span>
+              · {{ t('有效论文 {a}/{b}', 'Informative papers {a}/{b}', { a: result.conflict.basis.informative_papers, b: result.conflict.basis.papers }) }}
+              · {{ t('引用核验 {v}', 'Citation verification {v}', { v: pct(result.citation_completeness, 0) }) }}
               <div>{{ result.conflict.basis.rule }}</div>
             </div>
             <el-alert v-for="w in result.warnings" :key="w" :title="w" type="warning" :closable="false" />
           </div>
           <div class="grid grid-2">
-            <div class="panel"><h3>结论分布</h3><EChart :option="distributionOption" height="240px" /></div>
-            <div class="panel"><h3>论文关系</h3><EChart :option="graphOption" height="240px" /></div>
+            <div class="panel"><h3>{{ t('结论分布', 'Stance distribution') }}</h3><EChart :option="distributionOption" height="240px" /></div>
+            <div class="panel"><h3>{{ t('论文关系', 'Paper relations') }}</h3><EChart :option="graphOption" height="240px" /></div>
           </div>
           <div class="panel">
-            <h3>观点对照表</h3>
+            <h3>{{ t('观点对照表', 'Stance comparison table') }}</h3>
             <div v-for="(p, i) in result.papers" :key="p.document_id" class="paper">
               <div class="row">
                 <el-tag :color="STANCE[p.label].color" effect="dark" style="border: none">{{ STANCE[p.label].text }}</el-tag>
-                <b>{{ p.title }}</b><span class="subtle">（{{ p.year || 'n.d.' }}）</span>
+                <b>{{ p.title }}</b><span class="subtle">{{ t('（{year}）', ' ({year})', { year: p.year || 'n.d.' }) }}</span>
                 <div class="spacer" />
-                <span class="subtle">相关度 {{ p.relevance }} · 来源质量 {{ p.quality }} · 强度 {{ p.strength }}</span>
+                <span class="subtle">{{ t('相关度 {relevance} · 来源质量 {quality} · 强度 {strength}', 'Relevance {relevance} · Source quality {quality} · Strength {strength}', { relevance: p.relevance, quality: p.quality, strength: p.strength }) }}</span>
               </div>
               <div v-if="p.evidence" class="excerpt" @click="open(p)">
                 [{{ i + 1 }}] {{ p.claim_text }}
-                <span class="subtle"> — p.{{ p.evidence.page }}，{{ p.evidence.verified ? '已核验' : '未核验' }}，点击查看原文</span>
+                <span class="subtle"> — p.{{ p.evidence.page }}{{ t('，{status}，点击查看原文', ', {status}, click to view source', { status: p.evidence.verified ? t('已核验', 'verified') : t('未核验', 'unverified') }) }}</span>
               </div>
               <div class="row subtle detail">
-                <span>判定依据：{{ p.reason }}</span>
-                <span v-if="p.conditions.length">条件：{{ p.conditions.join('；') }}</span>
-                <span v-if="p.metrics.length">指标：{{ p.metrics.join('，') }}</span>
-                <span v-if="p.objects.length">对象：{{ p.objects.join('，') }}</span>
+                <span>{{ t('判定依据：{v}', 'Rationale: {v}', { v: p.reason }) }}</span>
+                <span v-if="p.conditions.length">{{ t('条件：{v}', 'Conditions: {v}', { v: p.conditions.join(t('；', '; ')) }) }}</span>
+                <span v-if="p.metrics.length">{{ t('指标：{v}', 'Metrics: {v}', { v: p.metrics.join(t('，', ', ')) }) }}</span>
+                <span v-if="p.objects.length">{{ t('对象：{v}', 'Objects: {v}', { v: p.objects.join(t('，', ', ')) }) }}</span>
               </div>
               <div v-if="p.cues.length" class="row"><el-tag v-for="c in p.cues" :key="c" size="small" effect="plain">{{ c }}</el-tag></div>
             </div>
@@ -93,6 +93,7 @@ import { ElMessage } from 'element-plus'
 import EChart from '../components/EChart.vue'
 import SourceViewer, { type SourceTarget } from '../components/SourceViewer.vue'
 import { api, download, errorText } from '../api'
+import { t } from '../i18n'
 import { CONFLICT, STANCE, pct } from '../labels'
 
 const props = defineProps<{ project: any }>()
@@ -126,7 +127,12 @@ const distributionOption = computed(() => {
 const graphOption = computed(() => {
   const papers = result.value?.papers || []
   const colors: Record<string, string> = { consistent: '#1f9d55', conflict: '#d64545', conditional_conflict: '#e08a1e', neutral: '#c4cad6', condition_unknown:'#8b9aa6', condition_different:'#7d78d3', unrelated: '#e3e7ef' }
-  const names: Record<string, string> = { consistent: '一致', conflict: '冲突', conditional_conflict: '条件性冲突', neutral: '中立', condition_unknown:'条件未知', condition_different:'条件不同', unrelated: '无关' }
+  const names: Record<string, string> = {
+    consistent: t('一致', 'Consistent'), conflict: t('冲突', 'Conflict'),
+    conditional_conflict: t('条件性冲突', 'Conditional conflict'), neutral: t('中立', 'Neutral'),
+    condition_unknown: t('条件未知', 'Unknown condition'), condition_different: t('条件不同', 'Different conditions'),
+    unrelated: t('无关', 'Unrelated'),
+  }
   return {
     tooltip: { formatter: (p: any) => p.dataType === 'edge' ? names[p.data.relation] : p.data.fullName },
     series: [{
