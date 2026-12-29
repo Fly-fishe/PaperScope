@@ -109,6 +109,11 @@ def delete_project(project_id: int, user: dict = Depends(current_user), conn: sq
     files = [r[0] for r in conn.execute("SELECT storage_name FROM documents WHERE project_id = ?", (project_id,))]
     conn.execute("DELETE FROM chunks_fts WHERE project_id = ?", (project_id,))
     conn.execute("DELETE FROM chunks WHERE project_id = ?", (project_id,))
+    conn.execute(
+        "DELETE FROM citations WHERE evidence_id IN (SELECT id FROM evidence WHERE project_id = ?) "
+        "OR message_id IN (SELECT id FROM messages WHERE project_id = ?)",
+        (project_id, project_id),
+    )
     conn.execute("DELETE FROM evidence WHERE project_id = ?", (project_id,))
     conn.execute("DELETE FROM projects WHERE id = ?", (project_id,))
     db.audit(conn, user["id"], project_id, "project.delete")
