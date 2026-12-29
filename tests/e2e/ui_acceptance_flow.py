@@ -110,7 +110,7 @@ def main():
         def ui04():
             page.goto(base + f"/projects/{dpid}/library")
             expect(page.get_by_role("heading", name="文献库")).to_be_visible(timeout=15000)
-            expect(page.locator(".el-table__row")).to_have_count(14, timeout=30000)
+            expect(page.locator(".el-table__row")).to_have_count(len(demo_docs), timeout=30000)
             page.get_by_placeholder("搜索标题或作者").fill("Lost in the Middle")
             expect(page.locator(".el-table__row")).to_have_count(1, timeout=10000)
             page.get_by_placeholder("搜索标题或作者").fill("")
