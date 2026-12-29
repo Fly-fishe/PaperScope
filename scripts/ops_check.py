@@ -80,10 +80,11 @@ def migration_checks(tmp: Path):
 
         done = appdb.migrate(conn)
         conn.commit()
-        expected = ["002_knowledge", "003_review_revisions", "004_wiki_search", "005_evidence_dependencies"]
-        check("MIG-01", "旧库（001 数据）顺序应用 002→005 迁移", done == expected, (done, expected))
+        expected = ["002_knowledge", "003_review_revisions", "004_wiki_search", "005_evidence_dependencies",
+                    "006_project_bilingual_metadata"]
+        check("MIG-01", "旧库（001 数据）顺序应用 002→006 迁移", done == expected, (done, expected))
         applied = [r[0] for r in conn.execute("SELECT version FROM schema_migrations ORDER BY version")]
-        check("MIG-02", "schema_migrations 记录 001→005 共 5 个版本", applied == ["001_init", *expected], applied)
+        check("MIG-02", "schema_migrations 记录 001→006 共 6 个版本", applied == ["001_init", *expected], applied)
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type IN ('table','view')")}
         required = {"knowledge_nodes", "knowledge_edges", "knowledge_anchors", "wiki_pages", "wiki_revisions",
                     "wiki_links", "reader_notes", "reading_state", "knowledge_jobs", "knowledge_proposals",
@@ -109,7 +110,7 @@ def migration_checks(tmp: Path):
         conn2.execute("PRAGMA foreign_keys = ON")
         fresh_done = appdb.migrate(conn2)
         conn2.commit()
-        check("MIG-08", "空库全量初始化依次应用 001→005",
+        check("MIG-08", "空库全量初始化依次应用 001→006",
               fresh_done == ["001_init", *expected], fresh_done)
         conn2.close()
     finally:
@@ -140,7 +141,7 @@ def backup_checks(tmp: Path, live_db: Path):
     check("BKP-01", "运行中 SQLite 在线备份成功且 integrity_check=ok、外键无违规",
           integrity == "ok" and len(fk) == 0 and counts["projects"] >= 1 and counts["documents"] >= 14,
           (integrity, len(fk), counts))
-    check("BKP-02", "备份包含全部 5 个迁移版本与演示数据", len(versions) == 5 and counts["pages"] >= 219, (versions, counts))
+    check("BKP-02", "备份包含全部 6 个迁移版本与演示数据", len(versions) == 6 and counts["pages"] >= 219, (versions, counts))
     dst.close()
 
     restored = tmp / "restored.sqlite3"

@@ -3,14 +3,14 @@
     <div class="row head">
       <div class="score" :class="data.level">{{ (data.total * 100).toFixed(0) }}</div>
       <div>
-        <b>证据评分：{{ levelText[data.level] }}</b>
-        <div class="subtle">加权求和，未经校准，不代表答案正确的概率</div>
+        <b>{{ t('证据评分：{level}', 'Evidence score: {level}', { level: levelText[data.level] }) }}</b>
+        <div class="subtle">{{ t('加权求和，未经校准，不代表答案正确的概率', 'Weighted sum, uncalibrated; not a probability that the answer is correct') }}</div>
       </div>
     </div>
     <div v-for="(value, key) in data.components" :key="key" class="component">
       <div class="row">
         <span>{{ COMPONENT[key] }}</span>
-        <span class="subtle">权重 {{ data.weights[key] }}</span>
+        <span class="subtle">{{ t('权重 {value}', 'Weight {value}', { value: data.weights[key] }) }}</span>
         <div class="spacer" />
         <b class="mono">{{ Number(value).toFixed(2) }}</b>
       </div>
@@ -24,9 +24,14 @@
 
 <script setup lang="ts">
 import { COMPONENT } from '../labels'
+import { t } from '../i18n'
 
 defineProps<{ data: any }>()
-const levelText: Record<string, string> = { high: '高', medium: '中', low: '低' }
+const levelText: Record<string, string> = {
+  get high() { return t('高', 'High') },
+  get medium() { return t('中', 'Medium') },
+  get low() { return t('低', 'Low') },
+}
 </script>
 
 <style scoped>

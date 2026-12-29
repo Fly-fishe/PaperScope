@@ -1,29 +1,30 @@
 <template>
   <div class="network-shell">
     <div v-for="g in clusterTints" :key="g.id" class="cluster-tint" :style="{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px',background:g.color}"></div>
-    <div ref="host" class="graph-canvas" role="application" aria-label="可交互知识图谱"></div>
+    <div ref="host" class="graph-canvas" role="application" :aria-label="t('可交互知识图谱', 'Interactive knowledge graph')"></div>
     <div v-if="!mini && selected.length===1 && activeNode && popup" class="node-popover" :style="{left:popup.x+'px',top:popup.y+'px'}">
-      <span class="node-popover-type"><i :style="{background:colors[activeNode.kind]}"/>{{kindName(activeNode.kind)}}</span><strong>{{activeNode.title}}</strong><div class="row"><button @click.stop="emit('open-wiki',activeNode.id)">查看 Wiki</button><button @click.stop="emit('focus',activeNode.id)">聚焦节点</button></div>
+      <span class="node-popover-type"><i :style="{background:colors[activeNode.kind]}"/>{{kindName(activeNode.kind)}}</span><strong>{{activeNode.title}}</strong><div class="row"><button @click.stop="emit('open-wiki',activeNode.id)">{{ t('查看 Wiki', 'View Wiki') }}</button><button @click.stop="emit('focus',activeNode.id)">{{ t('聚焦节点', 'Focus node') }}</button></div>
     </div>
-    <div v-if="!mini && overview.nodes.length" class="network-minimap" title="全景导航">
-      <svg viewBox="0 0 150 90" aria-label="图谱全景缩略图" @click="minimapClick">
+    <div v-if="!mini && overview.nodes.length" class="network-minimap" :title="t('全景导航', 'Overview map')">
+      <svg viewBox="0 0 150 90" :aria-label="t('图谱全景缩略图', 'Graph overview thumbnail')" @click="minimapClick">
         <line v-for="e in overview.edges" :key="e.id" :x1="e.x1" :y1="e.y1" :x2="e.x2" :y2="e.y2" stroke="#b8c8d2" stroke-width=".6"/>
         <circle v-for="n in overview.nodes" :key="n.id" :cx="n.x" :cy="n.y" :r="n.r" :fill="n.color"/>
         <rect v-if="overview.viewport" :x="overview.viewport.x" :y="overview.viewport.y" :width="overview.viewport.w" :height="overview.viewport.h" fill="#648cb00e" stroke="#6e95b0" stroke-width="1" rx="2"/>
-      </svg><span>全景导航</span>
+      </svg><span>{{ t('全景导航', 'Overview map') }}</span>
     </div>
   </div>
 </template>
 <script setup lang="ts">
 import {computed,onBeforeUnmount,onMounted,ref,watch} from 'vue'
 import cytoscape,{type Core,type ElementDefinition} from 'cytoscape'
+import {t} from '../i18n'
 const props=withDefaults(defineProps<{nodes:any[],edges:any[],selected?:number[],mini?:boolean,layout?:string,allLabels?:boolean}>(),{selected:()=>[],mini:false,layout:'cose',allLabels:true})
 const emit=defineEmits<{(e:'node',id:number,add:boolean):void;(e:'edge',id:number):void;(e:'focus',id:number):void;(e:'open-wiki',id:number):void}>()
 const host=ref<HTMLDivElement>(),popup=ref<{x:number,y:number}|null>(null),overview=ref<any>({nodes:[],edges:[],viewport:null}),clusterTints=ref<any[]>([])
 const activeNode=computed(()=>props.nodes.find(n=>n.id===props.selected[0]))
 const colors:Record<string,string>={paper:'#79aee3',topic:'#b7a0d9',method:'#66b9a5',dataset:'#70b6cf',claim:'#e6b282',metric:'#c6ba79',note:'#d79fc0'}
 const strokes:Record<string,string>={paper:'#4d83b8',topic:'#8c72bf',method:'#459b86',dataset:'#4d98b8',claim:'#c78c55',metric:'#a79754',note:'#b67c9e'}
-const kindName=(k:string)=>({paper:'论文',topic:'研究主题',method:'方法',dataset:'数据集',claim:'科学主张',metric:'指标',note:'笔记'} as Record<string,string>)[k]||k
+const kindName=(k:string)=>({paper:t('论文','Paper'),topic:t('研究主题','Research topic'),method:t('方法','Method'),dataset:t('数据集','Dataset'),claim:t('科学主张','Scientific claim'),metric:t('指标','Metric'),note:t('笔记','Note')} as Record<string,string>)[k]||k
 let cy:Core|undefined,observer:ResizeObserver|undefined,lastTap={id:'',time:0}
 let displayGroups:{id:number,members:number[],color:string}[]=[]
 const palettes=[{fill:'#b9d8f1',stroke:'#6c9ace',tint:'#baddf446'},{fill:'#d9c6ee',stroke:'#a28acc',tint:'#daccf042'},{fill:'#c5e5d4',stroke:'#77af94',tint:'#b8e2cb3d'},{fill:'#f4dcbb',stroke:'#d2a36b',tint:'#f2d9b43d'}]

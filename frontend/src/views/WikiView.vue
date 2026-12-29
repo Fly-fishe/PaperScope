@@ -3,15 +3,15 @@
     <div class="view-heading">
       <div>
         <div class="eyebrow">CONNECTED KNOWLEDGE</div>
-        <h1>Wiki 知识库</h1>
-        <p>将阅读、研究笔记和论文关系沉淀为可持续更新的知识。</p>
+        <h1>{{ t('Wiki 知识库', 'Wiki Knowledge Base') }}</h1>
+        <p>{{ t('将阅读、研究笔记和论文关系沉淀为可持续更新的知识。', 'Turn reading notes, research notes and paper relations into living knowledge.') }}</p>
       </div>
       <div class="row">
-        <el-button @click="lint">检查链接</el-button
+        <el-button @click="lint">{{ t('检查链接', 'Check links') }}</el-button
         ><el-button @click="exportVault"
-          ><el-icon><Download /></el-icon> Obsidian 导出</el-button
+          ><el-icon><Download /></el-icon> {{ t('Obsidian 导出', 'Export to Obsidian') }}</el-button
         ><el-button v-if="canEdit" type="primary" @click="createOpen = true"
-          ><el-icon><Plus /></el-icon> 新建页面</el-button
+          ><el-icon><Plus /></el-icon> {{ t('新建页面', 'New page') }}</el-button
         >
       </div>
     </div>
@@ -19,9 +19,9 @@
     <div class="wiki-workbench">
       <aside class="wiki-tree">
         <div class="filter-heading">
-          <b>知识目录</b><span class="mini-label">{{ pages.length }}</span>
+          <b>{{ t('知识目录', 'Knowledge index') }}</b><span class="mini-label">{{ pages.length }}</span>
         </div>
-        <el-input v-model="query" placeholder="搜索知识页面" size="small" clearable />
+        <el-input v-model="query" :placeholder="t('搜索知识页面', 'Search Wiki pages')" size="small" clearable />
         <div v-for="group in groups" :key="group.id" class="wiki-group">
           <button class="wiki-group-title" @click="toggle(group.id)">
             <span>{{ closed.includes(group.id) ? '▸' : '▾' }}</span
@@ -39,28 +39,28 @@
             </button></template
           >
         </div>
-        <div v-if="!pages.length" class="empty">暂无知识页，导入文献或新建页面。</div>
+        <div v-if="!pages.length" class="empty">{{ t('暂无知识页，导入文献或新建页面。', 'No Wiki pages yet. Import papers or create a page.') }}</div>
       </aside>
       <section class="wiki-main">
         <template v-if="page"
           ><div class="wiki-topbar">
             <span class="type-pill">{{ kindLabel(page.kind) }}</span
-            ><span class="subtle">修订 {{ page.revision }}</span>
+            ><span class="subtle">{{ t('修订 {n}', 'Revision {n}', { n: page.revision }) }}</span>
             <div class="spacer" />
-            <button :class="{ active: !editing }" @click="editing = false">阅读</button
-            ><button v-if="canEdit" :class="{ active: editing }" @click="editing = true">编辑</button
-            ><button @click="history">历史</button
-            ><el-button v-if="editing" type="primary" size="small" :loading="saving" @click="save">保存</el-button>
+            <button :class="{ active: !editing }" @click="editing = false">{{ t('阅读', 'Read') }}</button
+            ><button v-if="canEdit" :class="{ active: editing }" @click="editing = true">{{ t('编辑', 'Edit') }}</button
+            ><button @click="history">{{ t('历史', 'History') }}</button
+            ><el-button v-if="editing" type="primary" size="small" :loading="saving" @click="save">{{ t('保存', 'Save') }}</el-button>
           </div>
           <div v-if="editing" class="wiki-editor">
-            <el-input v-model="draftTitle" placeholder="页面标题" size="large" />
+            <el-input v-model="draftTitle" :placeholder="t('页面标题', 'Page title')" size="large" />
             <div class="wiki-tools">
-              <span>插入 Wiki 链接</span
+              <span>{{ t('插入 Wiki 链接', 'Insert Wiki link') }}</span
               ><el-select
                 v-model="linkId"
                 filterable
                 clearable
-                placeholder="选择目标页面"
+                :placeholder="t('选择目标页面', 'Choose a target page')"
                 size="small"
                 style="width: 230px"
                 ><el-option
@@ -68,16 +68,16 @@
                   :key="p.id"
                   :label="p.title"
                   :value="p.id" /></el-select
-              ><el-button size="small" :disabled="!linkId" @click="insertLink">插入 [[链接]]</el-button
-              ><span class="subtle">{{ dirty ? '存在未保存修改' : '已保存' }}</span>
+              ><el-button size="small" :disabled="!linkId" @click="insertLink">{{ t('插入 [[链接]]', 'Insert [[link]]') }}</el-button
+              ><span class="subtle">{{ dirty ? t('存在未保存修改', 'Unsaved changes') : t('已保存', 'Saved') }}</span>
             </div>
             <textarea
               ref="editor"
               class="markdown-editor"
               v-model="draft"
-              placeholder="Markdown 内容，支持 [[页面名称]]"
+              :placeholder="t('Markdown 内容，支持 [[页面名称]]', 'Markdown content; supports [[Page name]]')"
             ></textarea>
-            <div class="subtle">支持 Markdown、内部链接及代码块。通过 Ctrl+S 保存。</div>
+            <div class="subtle">{{ t('支持 Markdown、内部链接及代码块。通过 Ctrl+S 保存。', 'Supports Markdown, internal links and code blocks. Press Ctrl+S to save.') }}</div>
           </div>
           <article v-else class="wiki-document">
             <div class="wiki-kicker">
@@ -85,36 +85,36 @@
             </div>
             <h1>{{ page.title }}</h1>
             <div class="wiki-meta">
-              <span>版本 {{ page.revision }}</span
-              ><span>{{ page.backlinks.length }} 条反向链接</span
+              <span>{{ t('版本 {n}', 'Version {n}', { n: page.revision }) }}</span
+              ><span>{{ t('{n} 条反向链接', '{n} backlinks', { n: page.backlinks.length }) }}</span
               ><button
                 v-if="page.document_id"
                 class="text-action"
                 @click="router.push(base + '/reader/' + page.document_id)"
               >
-                阅读原论文 ↗
+                {{ t('阅读原论文 ↗', 'Read source paper ↗') }}
               </button>
             </div>
-            <el-alert v-if="page?.evidence_dependencies?.some((d:any)=>d.status==='stale')" title="本页面包含已失效的原文证据。检索已排除对应证据，请复核原文或修订 Wiki。" type="warning" :closable="false" show-icon style="margin-bottom:12px"/>
+            <el-alert v-if="page?.evidence_dependencies?.some((d:any)=>d.status==='stale')" :title="t('本页面包含已失效的原文证据。检索已排除对应证据，请复核原文或修订 Wiki。', 'This page contains stale source evidence. Retrieval has excluded it; verify the source or revise the Wiki.')" type="warning" :closable="false" show-icon style="margin-bottom:12px"/>
             <div class="markdown wiki-markdown" v-html="html" @click="handleLink"></div>
             <div class="wiki-source">
-              <b>知识联动</b>
-              <p>链接到本页的论文和概念可以在图谱中继续探索。</p>
-              <el-button @click="router.push(base + '/graph?focus=' + page.node_id)">在知识图谱中查看 ↗</el-button><el-button @click="router.push({path:base+'/search',query:{q:page.title}})">检索相关论文 ↗</el-button>
+              <b>{{ t('知识联动', 'Knowledge connections') }}</b>
+              <p>{{ t('链接到本页的论文和概念可以在图谱中继续探索。', 'Papers and concepts linked to this page can be explored further in the graph.') }}</p>
+              <el-button @click="router.push(base + '/graph?focus=' + page.node_id)">{{ t('在知识图谱中查看 ↗', 'View in knowledge graph ↗') }}</el-button><el-button @click="router.push({path:base+'/search',query:{q:page.title}})">{{ t('检索相关论文 ↗', 'Search related papers ↗') }}</el-button>
             </div>
           </article>
         </template>
         <div v-else class="empty wiki-empty">
           <el-icon><Notebook /></el-icon>
-          <h2>选择知识页面开始阅读</h2>
-          <p>每篇已导入论文都有基础 Wiki 页。</p>
+          <h2>{{ t('选择知识页面开始阅读', 'Select a Wiki page to start reading') }}</h2>
+          <p>{{ t('每篇已导入论文都有基础 Wiki 页。', 'Every imported paper has a base Wiki page.') }}</p>
         </div>
       </section>
       <aside class="wiki-inspector">
         <div class="filter-heading">
-          <b>局部知识网络</b
+          <b>{{ t('局部知识网络', 'Local knowledge network') }}</b
           ><button v-if="page" class="text-action" @click="router.push(base + '/graph?focus=' + page.node_id)">
-            全图 ↗
+            {{ t('全图 ↗', 'Full graph ↗') }}
           </button>
         </div>
         <div class="wiki-mini">
@@ -127,18 +127,18 @@
             @node="openNode"
             @focus="openNode"
           />
-          <div v-else class="empty graph-empty">暂无关联网络</div>
+          <div v-else class="empty graph-empty">{{ t('暂无关联网络', 'No connected network yet') }}</div>
         </div>
         <div class="filter-label">
-          反向链接 <span>{{ page?.backlinks.length || 0 }}</span>
+          {{ t('反向链接', 'Backlinks') }} <span>{{ page?.backlinks.length || 0 }}</span>
         </div>
         <button v-for="b in page?.backlinks || []" :key="b.id" class="link-card" @click="open(b.id)">
           <el-icon><Connection /></el-icon><span>{{ b.title }}</span
           ><b>↗</b>
         </button>
-        <div v-if="page && !page.backlinks.length" class="muted-box">尚无其他页面关联此页。</div>
+        <div v-if="page && !page.backlinks.length" class="muted-box">{{ t('尚无其他页面关联此页。', 'No other pages link to this page yet.') }}</div>
         <div class="filter-label">
-          出站链接 <span>{{ page?.links.length || 0 }}</span>
+          {{ t('出站链接', 'Outgoing links') }} <span>{{ page?.links.length || 0 }}</span>
         </div>
         <button
           v-for="l in page?.links || []"
@@ -148,35 +148,35 @@
           :disabled="!l.target_page_id"
         >
           <el-icon><Document /></el-icon><span>{{ l.title || l.label }}</span
-          ><small>{{ l.target_page_id ? '↗' : '未解析' }}</small>
+          ><small>{{ l.target_page_id ? '↗' : t('未解析', 'Unresolved') }}</small>
         </button>
-        <div class="filter-label">相关对象</div>
+        <div class="filter-label">{{ t('相关对象', 'Related objects') }}</div>
         <button v-for="n in related" :key="n.id" class="link-card" @click="open(n.wiki_id)">
           <span class="legend-dot" :style="{ background: color(n.kind) }" /><span>{{ n.title }}</span
           ><b>↗</b>
         </button>
       </aside>
     </div>
-    <el-dialog v-model="createOpen" title="新建知识页面" width="min(480px,95vw)"
+    <el-dialog v-model="createOpen" :title="t('新建知识页面', 'New knowledge page')" width="min(480px,95vw)"
       ><el-form label-position="top"
-        ><el-form-item label="名称"><el-input v-model="form.title" /></el-form-item
-        ><el-form-item label="页面类型"
+        ><el-form-item :label="t('名称', 'Name')"><el-input v-model="form.title" /></el-form-item
+        ><el-form-item :label="t('页面类型', 'Page type')"
           ><el-select v-model="form.kind"
             ><el-option
               v-for="k in kinds.filter((x) => x.id !== 'paper')"
               :key="k.id"
               :value="k.id"
               :label="k.label" /></el-select></el-form-item
-        ><el-form-item label="初始内容"
+        ><el-form-item :label="t('初始内容', 'Initial content')"
           ><el-input v-model="form.description" type="textarea" :rows="4" /></el-form-item></el-form
       ><template #footer
-        ><el-button @click="createOpen = false">取消</el-button
-        ><el-button type="primary" @click="create" :disabled="!form.title.trim()">创建页面</el-button></template
+        ><el-button @click="createOpen = false">{{ t('取消', 'Cancel') }}</el-button
+        ><el-button type="primary" @click="create" :disabled="!form.title.trim()">{{ t('创建页面', 'Create page') }}</el-button></template
       ></el-dialog
     >
-    <el-dialog v-model="lintOpen" title="Wiki 一致性检查" width="min(680px,95vw)"
-      ><h3>未解析链接</h3>
-      <div v-if="!lintResult.unresolved_links?.length" class="muted-box">没有未解析链接。</div>
+    <el-dialog v-model="lintOpen" :title="t('Wiki 一致性检查', 'Wiki consistency check')" width="min(680px,95vw)"
+      ><h3>{{ t('未解析链接', 'Unresolved links') }}</h3>
+      <div v-if="!lintResult.unresolved_links?.length" class="muted-box">{{ t('没有未解析链接。', 'No unresolved links.') }}</div>
       <button
         v-for="l in lintResult.unresolved_links"
         :key="l.page_id + '-' + l.label"
@@ -185,8 +185,8 @@
       >
         {{ l.title }} → {{ l.label }}
       </button>
-      <h3>孤立页面</h3>
-      <p class="subtle">没有连接的页面可能属于独立知识或待整理内容。</p>
+      <h3>{{ t('孤立页面', 'Orphan pages') }}</h3>
+      <p class="subtle">{{ t('没有连接的页面可能属于独立知识或待整理内容。', 'Pages without links may hold standalone knowledge or content still to organize.') }}</p>
       <button
         v-for="l in lintResult.isolated_pages"
         :key="l.page_id"
@@ -195,18 +195,18 @@
       >
         {{ l.title }}
       </button></el-dialog
-    ><el-dialog v-model="historyOpen" title="Wiki 版本历史" width="min(760px,95vw)"
+    ><el-dialog v-model="historyOpen" :title="t('Wiki 版本历史', 'Wiki version history')" width="min(760px,95vw)"
       ><div class="history-list">
         <div v-for="v in revisions" :key="v.revision" class="revision-card">
           <div class="row">
-            <b>修订 {{ v.revision }}</b
+            <b>{{ t('修订 {n}', 'Revision {n}', { n: v.revision }) }}</b
             ><small>{{ v.created_at }} · {{ v.reason }}</small>
             <div class="spacer" />
             <el-button v-if="canEdit && v.revision !== page?.revision" size="small" @click="restore(v)"
-              >恢复为新修订</el-button
+              >{{ t('恢复为新修订', 'Restore as new revision') }}</el-button
             >
           </div>
-          <pre>{{ v.markdown }}</pre>
+          <pre>{{ localizeGeneratedContent(v.markdown) }}</pre>
         </div>
       </div></el-dialog
     >
@@ -220,21 +220,23 @@ import { Document, Download, Plus, Notebook, Connection } from '@element-plus/ic
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import { api, errorText, download } from '../api'
+import { localizeGeneratedContent } from '../content-i18n'
+import { t } from '../i18n'
 import GraphCanvas from '../components/GraphCanvas.vue'
 const props = defineProps<{ project: any }>(),
   router = useRouter(),
   route = useRoute(),
   base = computed(() => '/projects/' + props.project.id),
   canEdit = computed(() => props.project.my_role !== 'viewer')
-const kinds = [
-  { id: 'paper', label: '论文', color: '#6da7ff' },
-  { id: 'topic', label: '研究主题', color: '#40d9b2' },
-  { id: 'method', label: '方法', color: '#c3a0ff' },
-  { id: 'dataset', label: '数据集', color: '#50c9db' },
-  { id: 'claim', label: '科学主张', color: '#ffb65d' },
-  { id: 'metric', label: '指标', color: '#e2c77e' },
-  { id: 'note', label: '研究笔记', color: '#f2a0bc' },
-]
+const kinds = computed(() => [
+  { id: 'paper', label: t('论文', 'Paper'), color: '#6da7ff' },
+  { id: 'topic', label: t('研究主题', 'Research topic'), color: '#40d9b2' },
+  { id: 'method', label: t('方法', 'Method'), color: '#c3a0ff' },
+  { id: 'dataset', label: t('数据集', 'Dataset'), color: '#50c9db' },
+  { id: 'claim', label: t('科学主张', 'Claim'), color: '#ffb65d' },
+  { id: 'metric', label: t('指标', 'Metric'), color: '#e2c77e' },
+  { id: 'note', label: t('研究笔记', 'Research note'), color: '#f2a0bc' },
+])
 const pages = ref<any[]>([]),
   page = ref<any>(null),
   localGraph = ref<any>({ nodes: [], edges: [] }),
@@ -262,7 +264,7 @@ async function lint() {
   }
 }
 const groups = computed(() =>
-  kinds
+  kinds.value
     .map((k) => ({
       ...k,
       list: pages.value.filter((p) => p.kind === k.id && p.title.toLowerCase().includes(query.value.toLowerCase())),
@@ -275,7 +277,7 @@ const dirty = computed(
 )
 const html = computed(() => {
   if (!page.value) return ''
-  let md = page.value.markdown.replace(/^# [^\n]+\n?/, '')
+  let md = localizeGeneratedContent(page.value.markdown).replace(/^# [^\n]+\n?/, '')
   md = md.replace(/\[\[([^\]|#]+)(?:\|([^\]]+))?\]\]/g, (_m: string, label: string, alias: string) => {
     const l = page.value.links.find((x: any) => x.label === label.trim())
     const caption = (alias || label).replace(/[\[\]]/g, '')
@@ -286,10 +288,10 @@ const html = computed(() => {
   return DOMPurify.sanitize(marked.parse(md) as string)
 })
 function kindLabel(k: string) {
-  return kinds.find((x) => x.id === k)?.label || k
+  return kinds.value.find((x) => x.id === k)?.label || k
 }
 function color(k: string) {
-  return kinds.find((x) => x.id === k)?.color || '#9caabc'
+  return kinds.value.find((x) => x.id === k)?.color || '#9caabc'
 }
 function toggle(k: string) {
   closed.value = closed.value.includes(k) ? closed.value.filter((x) => x !== k) : [...closed.value, k]
@@ -314,7 +316,7 @@ async function open(id: number) {
   if (!id) return
   if (dirty.value) {
     try {
-      await ElMessageBox.confirm('此页面有未保存修改，继续切换？', '未保存内容')
+      await ElMessageBox.confirm(t('此页面有未保存修改，继续切换？', 'This page has unsaved changes. Switch anyway?'), t('未保存内容', 'Unsaved changes'), { confirmButtonText: t('继续切换', 'Switch'), cancelButtonText: t('取消', 'Cancel') })
     } catch {
       return
     }
@@ -361,7 +363,7 @@ async function save() {
     draftTitle.value = page.value.title
     await refresh()
     localGraph.value = await api.get(base.value + '/graph?seed=' + page.value.node_id + '&limit=70')
-    ElMessage.success('Wiki 已保存')
+    ElMessage.success(t('Wiki 已保存', 'Wiki saved'))
   } catch (e) {
     ElMessage.error(errorText(e))
   } finally {
@@ -402,7 +404,7 @@ async function restore(v: any) {
     historyOpen.value = false
     await refresh()
     await load(page.value.id)
-    ElMessage.success('已恢复为新修订')
+    ElMessage.success(t('已恢复为新修订', 'Restored as a new revision'))
   } catch (e) {
     ElMessage.error(errorText(e))
   }
