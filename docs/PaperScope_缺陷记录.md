@@ -16,6 +16,10 @@
 |---|---|---|---|---|---|---|---|
 | BUG-001 | 删除含问答记录的项目返回 500（外键约束失败） | backend / 项目 API | S2 严重 | P1 高 | 已关闭 | 2026-12-29 | `7e6465a` |
 | BUG-002 | 删除含引用回答的会话返回 500（外键约束失败） | backend / 问答 API | S2 严重 | P1 高 | 已关闭 | 2026-12-29 | `635118d` |
+| BUG-003 | 综述页在 390px 窄屏下横向溢出 | frontend / 综述页 | S3 一般 | P2 中 | 已关闭 | 2026-12-29 | `fe57d8d` |
+| BUG-004 | 删除项目未清理语义索引缓存，项目 ID 复用后误报 semantic=true | backend / 语义检索 | S3 一般 | P2 中 | 已关闭 | 2026-12-29 | `d401d47` |
+| BUG-005 | 下拉控件缺少可访问名称、问答页缺少 h1/h2 标题 | frontend / 无障碍 | S4 轻微 | P3 低 | 已关闭 | 2026-12-29 | `fe57d8d` |
+| BUG-006 | 浅色主题多处文本对比度不满足 WCAG AA | frontend / 无障碍 | S4 轻微 | P3 低 | 已关闭 | 2026-12-29 | `fe57d8d` |
 
 ---
 
@@ -188,8 +192,252 @@ conn.execute("DELETE FROM evidence WHERE message_id IN (SELECT id FROM messages 
 
 ---
 
+## BUG-003 综述页在 390px 窄屏下横向溢出
+
+| 字段 | 内容 |
+|---|---|
+| 缺陷编号 | BUG-003 |
+| 标题 | 综述页在 390px 窄屏下横向溢出（document.scrollWidth=460 > 390） |
+| 严重级别 | S3 一般 |
+| 优先级 | P2 中 |
+| 缺陷类型 | 界面缺陷 / 响应式布局 |
+| 发现阶段 | 浏览器 UI 自动化验收（UI-20c 390px 窄屏巡检） |
+| 复现概率 | 必现（100%，390px 视口） |
+| 影响模块 | `frontend/src/views/ReviewView.vue`（综述/趋势页 `.review-editor-grid`） |
+| 修复提交 | `fe57d8d`（换行符规范化 `9881a5e`） |
+| 关联用例 | UI-20c、A11Y-07 |
+| 状态 | 已关闭（修复并回归通过） |
+
+### 前置条件
+
+1. 演示账号登录，进入演示项目 id=1 的综述页 `/projects/1/review`。
+2. 浏览器视口宽度设置为 390px。
+
+### 复现步骤
+
+1. 打开 `/projects/1/review`。
+2. 执行 `document.documentElement.scrollWidth` 与 `window.innerWidth` 对比。
+3. 在页面中横向滚动。
+
+### 实际结果
+
+- `scrollWidth=460`，`innerWidth=390`，页面出现约 70px 横向溢出。
+- 其余 11 个主要页面在 390px 下均无溢出，仅综述页异常。
+
+### 预期结果
+
+- 所有页面在 390px 与 768px 宽度下 `scrollWidth <= innerWidth`，无横向滚动条，主要操作可达。
+
+### 影响范围
+
+- 移动端/窄窗口访问综述页时，右侧来源栏与正文被裁切或需要横向滚动。
+
+### 根因分析
+
+1. `.review-editor-grid` 中直接子项的 `min-width` 默认为 `auto`，含长 URL/长标识符的 Markdown 正文与右侧来源栏会把网格轨道撑宽。
+2. 窄屏媒体查询将列改为单列 `1fr` 后，子项仍按最小内容宽度撑开容器。
+3. `.review-sources` 缺少 `min-width: 0`，无法收缩。
+
+### 修复方案
+
+- 为 `.review-editor-grid > *` 和 `.review-sources` 增加 `min-width: 0`。
+- 为正文 Markdown 增加 `overflow-wrap: anywhere`。
+- 窄屏媒体查询使用 `grid-template-columns: minmax(0, 1fr)`，来源栏改为顶部堆叠。
+
+### 回归验证
+
+- `tests/e2e/ui_acceptance_flow.py` UI-20c：12 个页面在 390px 下无横向溢出，20/20 通过。
+- `tests/e2e/accessibility_flow.py` A11Y-07：10 个页面在 390px 与 768px 下无横向溢出，9/9 通过。
+
+### 预防措施
+
+- 新增页面使用 `minmax(0, 1fr)` 与 `min-width: 0` 约束网格子项。
+- 将 390px/768px 响应式巡检纳入 UI 验收脚本。
+
+---
+
+## BUG-004 删除项目未清理语义索引缓存，项目 ID 复用后误报 semantic=true
+
+| 字段 | 内容 |
+|---|---|
+| 缺陷编号 | BUG-004 |
+| 标题 | 删除项目后遗留 semantic-*.npz，新项目复用项目 ID 时状态误报 semantic=true 且检索报过期 |
+| 严重级别 | S3 一般 |
+| 优先级 | P2 中 |
+| 缺陷类型 | 功能缺陷 / 缓存清理遗漏 |
+| 发现阶段 | 语义基线专项验证与 LLM 模式功能回归 |
+| 复现概率 | 必现（删除含语义索引的项目后新建项目并复用 ID） |
+| 影响模块 | `backend/app/api/projects.py` → `DELETE /api/v1/projects/{project_id}` |
+| 修复提交 | `d401d47` |
+| 关联用例 | pytest `test_delete_project_removes_citations_and_knowledge`、SEM-01..12、KG-20 |
+| 状态 | 已关闭（修复并回归通过） |
+
+### 前置条件
+
+1. 为某项目执行 `scripts/build_semantic_index.py --project <id>` 生成语义索引文件 `data/dev_v2/vectors/semantic-<id>-structural.npz`。
+2. 删除该项目（项目 ID 为当前最大 ID 时，SQLite 后续新建项目会复用该 ID）。
+
+### 复现步骤
+
+1. 为项目构建语义索引，确认 `/knowledge/status` 返回 `semantic=true`。
+2. `DELETE /api/v1/projects/{id}` 删除项目。
+3. 新建项目，使其获得与已删除项目相同的 ID。
+4. 查询 `GET /api/v1/projects/{new_id}/knowledge/status`。
+5. `POST /api/v1/projects/{new_id}/search {"method":"semantic"}`。
+
+### 实际结果
+
+- `data/dev_v2/vectors/` 中遗留 `semantic-<id>-structural.npz`。
+- 新项目 `/knowledge/status` 返回 `semantic=true`（实际没有可用语义索引）。
+- `POST /search method=semantic` 返回 409 `semantic_unavailable`（提示索引已过期），与状态字段矛盾。
+
+### 预期结果
+
+- 删除项目时同时清理该项目的 `project-*.npz` 与 `semantic-*.npz`。
+- 新建项目未构建语义索引时状态应返回 `semantic=false`。
+
+### 影响范围
+
+- 磁盘残留孤儿向量文件；项目 ID 复用后状态错误，前端可能展示语义检索入口但请求失败。
+
+### 根因分析
+
+1. `delete_project` 只删除 `project-{id}-{strategy}.npz`，未删除 `semantic-{id}-{strategy}.npz`。
+2. 语义索引可用性判断仅检查文件是否存在（`available()`），未校验项目归属/指纹。
+3. SQLite 主键未开启 AUTOINCREMENT，删除最大 ID 后新项目复用同一 ID，命中遗留文件名。
+
+### 修复方案
+
+- 在 `delete_project` 中同时删除 `semantic-{project_id}-{strategy}.npz`（`fixed`、`structural` 两种策略）。
+- 在 `test_delete_project_removes_citations_and_knowledge` 中预置 semantic 缓存文件并断言删除后不存在。
+
+### 回归验证
+
+- `pytest backend/tests -q`：32 passed。
+- `scripts/functional_check.py`：158/158 通过；`scripts/semantic_check.py`：12/12 通过。
+- 手工复测：删除含语义索引项目后新建项目，`semantic=false`，不遗留文件。
+
+### 预防措施
+
+- 删除项目时统一清理所有项目级派生文件；后续新增缓存文件命名须纳入删除逻辑。
+- 语义索引状态可进一步校验指纹，避免孤儿文件被误判。
+
+---
+
+## BUG-005 下拉控件缺少可访问名称、问答页缺少 h1/h2 标题
+
+| 字段 | 内容 |
+|---|---|
+| 缺陷编号 | BUG-005 |
+| 标题 | 12 个 el-select 组合框无可访问名称；问答案例页无 h1/h2 主标题 |
+| 严重级别 | S4 轻微 |
+| 优先级 | P3 低 |
+| 缺陷类型 | 无障碍缺陷（WCAG 2.1 AA / 语义结构） |
+| 发现阶段 | 浏览器可访问性自动化巡检（A11Y-02、A11Y-06） |
+| 影响模块 | LibraryView / SearchView / AskView / CompareView / ReviewView / EvaluationView |
+| 修复提交 | `fe57d8d` |
+| 关联用例 | A11Y-01..A11Y-08 |
+| 状态 | 已关闭（修复并回归通过） |
+
+### 复现步骤
+
+1. 使用 Playwright 打开登录后 10 个主要页面。
+2. 统计可见的 `input/textarea/select` 控件，检查 `aria-label`、`aria-labelledby`、`title`、关联 `label` 或 `placeholder`。
+3. 统计可见 `h1/h2` 标题。
+
+### 实际结果
+
+- 文献库 4 个筛选/元数据下拉、检索页 1 个、问答页 3 个、比较页 2 个、综述页 1 个、评测页 1 个，共 12 个 `el-select` 内部 `combobox` 输入框无可访问名称（Element Plus 占位符不写入 input 的 `placeholder` 属性）。
+- 问答页主标题使用 `<h3>`，页面没有 `h1/h2`。
+
+### 预期结果
+
+- 每个可见表单控件都有可计算的 `aria-label` 或关联标签。
+- 每个页面至少有一个 `h1` 或 `h2` 标题，`document.title` 非空。
+
+### 影响范围
+
+- 屏幕阅读器用户无法区分多个下拉选择器；键盘/读屏按标题跳转时问答案例页缺失主标题。
+
+### 根因分析
+
+- Element Plus `el-select` 的可访问名称需通过 `aria-label`（`ariaLabel` prop）提供；原模板只设置占位符。
+- 问答页欢迎区域使用了 `h3`，与其它页面 `h2` 的标题层级不一致。
+
+### 修复方案
+
+- 为 6 个页面共 12 个 `el-select` 添加明确的 `aria-label`（如“文献范围”“回答引擎”“检索方法”等）。
+- 问答页欢迎标题改为 `h2` 并补充局部样式。
+
+### 回归验证
+
+- `tests/e2e/accessibility_flow.py`：A11Y-01/02/03/04/06 全部通过，9/9 通过。
+
+### 预防措施
+
+- 新增 `el-select` / 自定义表单控件时补 `aria-label`；在 UI 验收脚本中保留可访问名称审计。
+
+---
+
+## BUG-006 浅色主题多处文本对比度不满足 WCAG AA
+
+| 字段 | 内容 |
+|---|---|
+| 缺陷编号 | BUG-006 |
+| 标题 | 浅色主题 55 处文本对比度低于 WCAG AA（最低 1.62） |
+| 严重级别 | S4 轻微 |
+| 优先级 | P3 低 |
+| 缺陷类型 | 无障碍缺陷（文本对比度） |
+| 发现阶段 | 浏览器可访问性自动化巡检（A11Y-05） |
+| 影响模块 | `frontend/src/style.css` 及 Element Plus 浅色主题变量 |
+| 修复提交 | `fe57d8d` |
+| 关联用例 | A11Y-05 |
+| 状态 | 已关闭（修复并回归通过） |
+
+### 复现步骤
+
+1. 使用 Playwright 在 1440×900 下访问登录后的 10 个主要页面。
+2. 遍历页面可见文本节点，计算 `color` 与最近不透明背景色的 WCAG 对比度。
+3. 对普通文字按 4.5:1、大号文字按 3.0:1 统计不达标项（禁用控件按 WCAG 豁免）。
+
+### 实际结果
+
+- 首轮巡检共 55 处不达标，最低 1.62：Element Plus 成功标签 `#67c23a` / `#f0f9eb` = 2.08，占位符 `#a8abb2` = 2.30，表格表头 `#909399` = 3.08，导航小标题 `#8496a0` / `#eef3f4` = 2.74，图谱类型标签 `#40d9b2` = 1.62 等。
+- 第一轮修复后降为 29 处，仍涉及侧栏小字、图谱工具栏、Wiki 辅助文字等。
+
+### 预期结果
+
+- 全部可见文本（禁用控件除外）满足 WCAG AA 对比度要求。
+
+### 影响范围
+
+- 低视力用户、强光环境阅读困难；状态标签与辅助说明可读性差。
+
+### 根因分析
+
+- Element Plus 默认浅色标签/占位符/表头文字颜色对比度不足。
+- 自定义浅色主题中 `--muted`、导航小标题、图谱/Wiki 辅助文字使用偏亮灰色。
+- 图谱类型标签用节点填充色作为文字色，导致浅色（如 `#40d9b2`）落在浅底上。
+
+### 修复方案
+
+- 调整根 CSS 变量：`--muted`、`--el-color-success/warning/danger/info`、`--el-text-color-secondary`、`--el-text-color-placeholder`。
+- 追加针对导航小标题、命令搜索框、图谱模式切换/提示、Wiki 辅助文字、标签/表头等的深色覆盖规则。
+- 图谱类型药丸标签不再内联节点浅色作为文字色，改用满足对比度的固定文字色。
+
+### 回归验证
+
+- `tests/e2e/accessibility_flow.py`：A11Y-05 通过，首轮 55 处 → 29 处 → 0 处；9/9 通过。
+- 目视检查演示项目主要页面，颜色层级保持可区分。
+
+### 预防措施
+
+- 新增颜色 token 时验证与浅色背景的对比度；保留自动巡检脚本。
+
+---
+
 ## 状态流转记录
 
-| 日期 | BUG-001 | BUG-002 |
-|---|---|---|
-| 2026-12-29 | 发现 → 定位根因 → 修复（`7e6465a`）→ 回归通过 → 关闭 | 发现（测试用例执行）→ 定位根因 → 修复（`635118d`）→ 回归通过 → 关闭 |
+| 日期 | BUG-001 | BUG-002 | BUG-003 | BUG-004 | BUG-005 | BUG-006 |
+|---|---|---|---|---|---|---|
+| 2026-12-29 | 发现 → 定位根因 → 修复（`7e6465a`）→ 回归通过 → 关闭 | 发现（测试用例执行）→ 定位根因 → 修复（`635118d`）→ 回归通过 → 关闭 | 发现（UI-20c）→ 修复（`fe57d8d`）→ 回归通过 → 关闭 | 发现（语义基线测试）→ 修复（`d401d47`）→ 回归通过 → 关闭 | 发现（可访问性巡检）→ 修复（`fe57d8d`）→ 回归通过 → 关闭 | 发现（可访问性巡检）→ 修复（`fe57d8d`）→ 回归通过 → 关闭 |

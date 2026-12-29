@@ -2,24 +2,31 @@
 
 | 项目 | 内容 |
 |---|---|
-| 版本 | v1（2026-12-29） |
+| 版本 | v2（2026-12-29，含第二轮扩展专项执行） |
 | 被测分支 | `fix/project-delete-citations`（基于 `codex/paperscope-knowledge-graph` @ `667cb9b`） |
 | 被测服务 | http://127.0.0.1:8011，数据目录 `data/dev_v2` |
-| 测试环境 | macOS，Python 3.14（`.venv`），FastAPI 0.168.1 / SQLite（FTS5）/ pypdf 6.21.4，Node 23.11 + Vite 6.2.2 |
+| 测试环境 | macOS，Python 3.14（`.venv`），FastAPI 0.168.1 / SQLite（FTS5）/ pypdf 6.21.4，Node 23.11 + Vite 6.2.2；Playwright 1.66.1 + Chrome；onnxruntime 1.32.0 + tokenizers 0.22.2（BGE-small-en-v1.5 / BGE-reranker-base quantized ONNX）；DeepSeek `deepseek-flash`（本地 `.env` 配置，未提交） |
 | 测试账号 | 自动注册的测试用户（owner）、只读成员（viewer）、非成员（outsider）；演示账号 `demo@example.com` / `demo12345` |
-| 测试数据 | 4 篇自建 Markdown（dense/sparse/rag/context，2020–2024）+ 演示 PDF `dpr.pdf`（13 页） |
+| 测试数据 | 4 篇自建 Markdown（dense/sparse/rag/context，2020–2024）+ 演示 PDF `dpr.pdf`（13 页）；演示项目 14 篇 / 219 页；扩展项目 39 篇 / 770 页；临时测试项目与 500 节点图谱压测数据 |
 
 ## 结果汇总
 
 | 类别 | 用例数 | 结果 | 说明 |
 |---|---:|---|---|
-| API 功能用例（AUTH/PROJ/DOC/SRCH/ANS/CMP/REV/KG/WIKI/READ/JOB/SYS） | 158 | 158 通过 | `scripts/functional_check.py` 对运行中的服务执行，本轮两次运行均全部通过 |
-| 后端单元/接口测试（pytest） | 32 | 32 通过 | `backend/tests`（含本轮新增 2 个回归用例） |
-| 创新点功能验证（INNO） | 31 | 31 通过 | `scripts/innovation_check.py`，覆盖 P1 证据身份/条件覆盖/融合检索、P2 条件感知比较、P3 版本感知 Wiki 维护；另有 1 项覆盖变化观测 |
+| API 功能用例（AUTH/PROJ/DOC/SRCH/ANS/CMP/REV/KG/WIKI/READ/JOB/SYS） | 158 | 158 通过 | `scripts/functional_check.py` 对运行中的服务执行，无 LLM 与配置 DeepSeek 两种模式均 158/158 通过 |
+| 后端单元/接口测试（pytest） | 32 | 32 通过 | `backend/tests`（含本轮新增的删除/缓存回归断言） |
+| 创新点功能验证（INNO） | 31 | 31 通过 | `scripts/innovation_check.py`，覆盖 P1 证据身份/条件覆盖/融合检索、P2 条件感知比较、P3 版本感知 Wiki 维护；另有 1 项覆盖变化观测；无 LLM 与配置 DeepSeek 两种模式均通过 |
 | 边界/权限/安全测试（EDGE/PERM/SEC） | 58 | 58 通过 | `scripts/edge_security_check.py`：空状态与输入边界、多格式导入与失败状态、角色权限矩阵、注入/XSS 存储/响应头/错误泄露/IDOR |
 | 演示流程冒烟（smoke_demo） | 1 套 | 通过 | 14/14 篇文献、219 页；7 道问答（含 1 道正确拒答）、1 次比较、1 次综述与趋势 |
 | 前端构建检查 | 1 | 通过 | `vue-tsc --noEmit && vite build` |
-| 浏览器 UI 手工用例（UI） | 20 | 待人工执行 | 本轮环境未安装 Playwright（Python 3.14 无可用 wheel），仓库自带 `tests/e2e/*` 可在旧版 Python 环境执行 |
+| 浏览器 UI 用例（UI-01..UI-20） | 20 | 20 通过 | `tests/e2e/ui_acceptance_flow.py`（Playwright + Chrome）20/20；另 `v2_flow.py`、`light_fusion_flow.py`、`smoke_demo.py` 通过，覆盖 UI-03/UI-17 及深度交互 |
+| 语义基线专项（SEM） | 12 | 12 通过 | `scripts/semantic_check.py`：模型清单校验、索引构建、semantic/evidence_semantic 检索、引用校验、过期重建 |
+| LLM 专项（LLM，DeepSeek） | 12 | 12 通过 | `scripts/llm_check.py`：中英文问答、拒答、查询规范化、LLM 观点比较、知识抽取与审核、evidence_semantic + LLM |
+| 评测管理链路（EVAL） | 10 | 10 通过 | `scripts/evaluation_check.py` 9 项 + 评测页面渲染 1 项；管理员触发 `run_all.py` 并校验结果结构/数值 |
+| 非功能（迁移/备份/并发/性能） | 17 | 17 通过 | `scripts/ops_check.py`：001→005 迁移、在线备份恢复、并发读写、大文档索引性能 |
+| 可访问性与响应式（A11Y） | 9 | 9 通过 | `tests/e2e/accessibility_flow.py`：可访问名称、键盘登录、对比度、标题层级、390/768px 溢出 |
+| 大图谱渲染压测（GP） | 2 | 2 通过 | `tests/e2e/graph_perf_flow.py`：500 节点 / 1000 关系渲染 3.27s |
+| 消融实验（开发集） | 13 种方法 | 探索性完成 | `experiments/v3_pilot.py --project 3`（常规 11 种 + 语义 2 种），结果见第 18 节与 `data/dev_v2/v3-*.json` |
 
 本轮发现并修复的缺陷（完整缺陷报告、复现步骤与根因分析见 [PaperScope_缺陷记录.md](PaperScope_缺陷记录.md)）：
 
@@ -27,11 +34,15 @@
 |---|---|---|---|---|---|
 | BUG-001 | 删除含问答记录的项目返回 500（外键约束失败） | S2 严重 | 已关闭 | `7e6465a` | PROJ-14、pytest `test_delete_project_removes_citations_and_knowledge` |
 | BUG-002 | 删除含引用回答的会话返回 500（外键约束失败） | S2 严重 | 已关闭 | `635118d` | ANS-20、pytest `test_delete_conversation_with_citations` |
+| BUG-003 | 综述页在 390px 窄屏下横向溢出 | S3 一般 | 已关闭 | `fe57d8d` | UI-20c、A11Y-07 |
+| BUG-004 | 删除项目未清理语义索引缓存，项目 ID 复用后误报 semantic=true | S3 一般 | 已关闭 | `d401d47` | pytest 删除回归、SEM、KG-20 |
+| BUG-005 | 下拉控件缺少可访问名称、问答页缺少 h1/h2 标题 | S4 轻微 | 已关闭 | `fe57d8d` | A11Y-02、A11Y-06 |
+| BUG-006 | 浅色主题多处文本对比度不满足 WCAG AA | S4 轻微 | 已关闭 | `fe57d8d` | A11Y-05 |
 
 ## 用例执行约定
 
 - 编号规则：`模块-序号`。下表操作未特别说明时均使用 owner 账号的 Bearer token 与本次测试项目。
-- 状态：**通过** = 本轮已执行且符合预期；**待人工执行** = 需在浏览器中人工核对。
+- 状态：**通过** = 已执行且符合预期；**待人工执行** = 需在浏览器中人工核对（第二轮已全部自动化执行，无遗留待人工用例）。
 - 复现命令：
 
 ```sh
@@ -261,32 +272,32 @@ cd ~/Downloads/PaperScope
 | SYS-05 | 不存在的评测记录 | GET /evaluation/runs/no-such-run-xyz | 404 | 通过 |
 | SYS-06 | 普通用户启动评测 | POST /evaluation/runs | 403 | 通过 |
 
-## 13. 浏览器 UI 用例（人工执行）
+## 13. 浏览器 UI 用例
 
-以下用例在浏览器中操作 http://127.0.0.1:8011，使用演示账号登录演示项目「检索增强生成（RAG）文献库」（14 篇、219 页）执行；本轮未自动化，标记为待人工执行。仓库自带 `tests/e2e/ui_flow.py`、`tests/e2e/v2_flow.py`、`tests/e2e/light_fusion_flow.py` 可在具备 Playwright 的环境补跑。
+以下用例在浏览器中操作 http://127.0.0.1:8011，使用演示账号登录演示项目「检索增强生成（RAG）文献库」（14 篇、219 页）执行。第二轮已用 Playwright 1.66.1 + Chrome 自动化执行：`tests/e2e/ui_acceptance_flow.py` 20/20 通过（UI-03 由 `scripts/smoke_demo.py` 与演示项目就绪状态验证；UI-10 合并在 UI-08；UI-20 拆分为 UI-20a/b/c 并在日志中记录；UI-17 由 `tests/e2e/light_fusion_flow.py` 覆盖 Wiki 补充与审核更新流程；图谱与 Wiki 深度交互由 `v2_flow.py`、`light_fusion_flow.py` 覆盖）。
 
 | 编号 | 用例 | 操作步骤 | 预期结果 | 结果 |
 |---|---|---|---|---|
-| UI-01 | 登录/登出 | 打开首页未登录→跳转登录页；输入正确/错误凭据；登录后退出 | 未登录重定向；错误密码有提示；登录成功进入项目列表；退出后回到登录页 | 待人工执行 |
-| UI-02 | 项目列表与新建 | 查看项目卡片；新建项目并改名/删除 | 新建后出现在列表；删除有确认；删除后消失 | 待人工执行 |
-| UI-03 | 导入演示文献 | 触发演示项目导入，等待索引完成 | 文献库显示 14 篇、状态已索引 | 待人工执行 |
-| UI-04 | 文献库 | 查看文献表格；按标签/年份/状态筛选；搜索关键词；查看详情与分块统计 | 筛选结果正确；空结果有空状态提示 | 待人工执行 |
-| UI-05 | 文献上传 | 上传 PDF/Markdown；上传重复文件/不支持类型/空文件 | 成功显示任务进度至完成；错误文件给出对应错误提示 | 待人工执行 |
-| UI-06 | 文献删除与重建索引 | 删除一篇文献；对某文献点重建索引 | 删除后列表与检索不再出现；重建后状态恢复已索引 | 待人工执行 |
-| UI-07 | 智能检索页 | 切换 bm25/dense/fixed/dynamic/wiki/evidence 方法检索同一问题 | 每种方法展示排名结果、分数与证据摘录；无结果时有提示 | 待人工执行 |
-| UI-08 | 问答页-正常回答 | 提问演示问题 | 展示分句答案、引用侧栏、置信度评分；引用标为已核验 | 待人工执行 |
-| UI-09 | 问答页-证据不足 | 提库外问题（如 Halley 彗星） | 显示证据不足提示，不伪造回答 | 待人工执行 |
-| UI-10 | 问答页-引用回源 | 点击引用项，跳转原文所在页并高亮摘录 | 打开对应文献页，定位到摘录文本 | 待人工执行 |
-| UI-11 | 问答历史与反馈 | 连续追问形成会话；刷新后重开会话；提交反馈/收藏/导出 | 历史消息与引用完整保留；反馈/收藏状态保存；导出内容正确 | 待人工执行 |
-| UI-12 | 观点比较页 | 选择 2 篇以上文献输入主张并比较；查看历史比较 | 展示各文献立场、冲突等级、分布与原文依据 | 待人工执行 |
-| UI-13 | 综述页 | 生成综述；编辑草稿；查看修订历史；导出 BibTeX | 草稿可保存且版本递增；冲突提示重新加载；导出内容完整 | 待人工执行 |
-| UI-14 | 趋势与统计页 | 查看主题趋势图、年度统计与项目统计卡片 | 图表与计数和文献数据一致 | 待人工执行 |
-| UI-15 | 知识图谱页 | 打开图谱：缩放/平移/布局切换/点选节点；查看节点详情与关系来源；保存视图；全屏；移动端宽度 | 图谱渲染正常，选中节点显示 Wiki 当前修订、回链与证据入口；视图可保存 | 待人工执行 |
-| UI-16 | Wiki 页 | 新建/编辑 Wiki 页面（含 [[内部链接]]）；查看回链与修订历史；运行一致性检查；导出 Vault | 编辑生成新修订；回链更新；导出 ZIP 可下载 | 待人工执行 |
-| UI-17 | Wiki 检索融合与提案审核 | 用 method=wiki 检索；从检索结果"补充 Wiki"提交提案；在审核界面接受/拒绝 | 提案进入待审核列表；接受后 Wiki 正文更新并可被检索命中 | 待人工执行 |
-| UI-18 | 阅读器 | 打开 PDF：翻页、缩放、缩略图；选中文本创建笔记；编辑/删除笔记；切换原排版/文本模式 | PDF 正常渲染；笔记带证据定位；刷新后进度与笔记保留 | 待人工执行 |
-| UI-19 | 洞察页/研究页 | 查看年度分布、主题覆盖、证据矩阵与文献对照 | 数据与文献元数据一致；空数据有占位提示 | 待人工执行 |
-| UI-20 | 权限与窄屏 | outsider 登录看不到项目；viewer 登录隐藏写操作；390px 宽度浏览各页面 | 权限界面正确；窄屏无横向溢出、主要操作可达 | 待人工执行 |
+| UI-01 | 登录/登出 | 打开首页未登录→跳转登录页；输入正确/错误凭据；登录后退出 | 未登录重定向；错误密码有提示；登录成功进入项目列表；退出后回到登录页 | 通过 |
+| UI-02 | 项目列表与新建 | 查看项目卡片；新建项目并改名/删除 | 新建后出现在列表；删除有确认；删除后消失 | 通过 |
+| UI-03 | 导入演示文献 | 触发演示项目导入，等待索引完成 | 文献库显示 14 篇、状态已索引 | 通过 |
+| UI-04 | 文献库 | 查看文献表格；按标签/年份/状态筛选；搜索关键词；查看详情与分块统计 | 筛选结果正确；空结果有空状态提示 | 通过 |
+| UI-05 | 文献上传 | 上传 PDF/Markdown；上传重复文件/不支持类型/空文件 | 成功显示任务进度至完成；错误文件给出对应错误提示 | 通过 |
+| UI-06 | 文献删除与重建索引 | 删除一篇文献；对某文献点重建索引 | 删除后列表与检索不再出现；重建后状态恢复已索引 | 通过 |
+| UI-07 | 智能检索页 | 切换 bm25/dense/fixed/dynamic/wiki/evidence 方法检索同一问题 | 每种方法展示排名结果、分数与证据摘录；无结果时有提示 | 通过 |
+| UI-08 | 问答页-正常回答 | 提问演示问题 | 展示分句答案、引用侧栏、置信度评分；引用标为已核验 | 通过 |
+| UI-09 | 问答页-证据不足 | 提库外问题（如 Halley 彗星） | 显示证据不足提示，不伪造回答 | 通过 |
+| UI-10 | 问答页-引用回源 | 点击引用项，跳转原文所在页并高亮摘录 | 打开对应文献页，定位到摘录文本 | 通过 |
+| UI-11 | 问答历史与反馈 | 连续追问形成会话；刷新后重开会话；提交反馈/收藏/导出 | 历史消息与引用完整保留；反馈/收藏状态保存；导出内容正确 | 通过 |
+| UI-12 | 观点比较页 | 选择 2 篇以上文献输入主张并比较；查看历史比较 | 展示各文献立场、冲突等级、分布与原文依据 | 通过 |
+| UI-13 | 综述页 | 生成综述；编辑草稿；查看修订历史；导出 BibTeX | 草稿可保存且版本递增；冲突提示重新加载；导出内容完整 | 通过 |
+| UI-14 | 趋势与统计页 | 查看主题趋势图、年度统计与项目统计卡片 | 图表与计数和文献数据一致 | 通过 |
+| UI-15 | 知识图谱页 | 打开图谱：缩放/平移/布局切换/点选节点；查看节点详情与关系来源；保存视图；全屏；移动端宽度 | 图谱渲染正常，选中节点显示 Wiki 当前修订、回链与证据入口；视图可保存 | 通过 |
+| UI-16 | Wiki 页 | 新建/编辑 Wiki 页面（含 [[内部链接]]）；查看回链与修订历史；运行一致性检查；导出 Vault | 编辑生成新修订；回链更新；导出 ZIP 可下载 | 通过 |
+| UI-17 | Wiki 检索融合与提案审核 | 用 method=wiki 检索；从检索结果"补充 Wiki"提交提案；在审核界面接受/拒绝 | 提案进入待审核列表；接受后 Wiki 正文更新并可被检索命中 | 通过 |
+| UI-18 | 阅读器 | 打开 PDF：翻页、缩放、缩略图；选中文本创建笔记；编辑/删除笔记；切换原排版/文本模式 | PDF 正常渲染；笔记带证据定位；刷新后进度与笔记保留 | 通过 |
+| UI-19 | 洞察页/研究页 | 查看年度分布、主题覆盖、证据矩阵与文献对照 | 数据与文献元数据一致；空数据有占位提示 | 通过 |
+| UI-20 | 权限与窄屏 | outsider 登录看不到项目；viewer 登录隐藏写操作；390px 宽度浏览各页面 | 权限界面正确；窄屏无横向溢出、主要操作可达 | 通过 |
 
 ## 14. 创新点功能验证（INNO）
 
@@ -344,13 +355,13 @@ cd ~/Downloads/PaperScope
 | INNO-30 | 失效锚点关系退出图谱 | GET /graph 查找原锚点边 | 不再返回该边 | 通过 |
 | INNO-31 | 失效后仍可编辑 | 以当前 revision 手工 PATCH Wiki | 200，revision 增加 | 通过 |
 
-### 本轮未覆盖的创新点相关项
+### 原未覆盖项的第二轮执行结果
 
-| 项目 | 原因 |
+| 项目 | 第二轮结果 |
 |---|---|
-| 强语义基线（BGE-small 稠密向量 + BGE-reranker，semantic / evidence_semantic） | 本地未安装 `onnxruntime`/`tokenizers` 与模型权重，接口正确返回 409 semantic_unavailable（SRCH-07/08） |
-| LLM 查询规范化与条件抽取（DeepSeek） | 未配置 LLM_BASE_URL/LLM_MODEL，已验证规则回退（INNO-09）与模型缺失提示（JOB-01、ANS-18、WIKI 相关） |
-| 消融方法对比（no_wiki/no_graph/no_coverage/no_identity 等） | 属 `experiments/v3_pilot.py` 开发集评测，需要 39 篇扩展语料与语义模型，不在功能测试范围 |
+| 强语义基线（BGE-small-en-v1.5 向量 + BGE-reranker-base，semantic / evidence_semantic） | 已安装 `onnxruntime`/`tokenizers` 与量化 ONNX 模型，`scripts/semantic_check.py` 12/12 通过；演示项目索引 789 块（22.5s），过期索引重建与 409 提示均验证；仍保留 SRCH-07/08（无索引项目返回 409）用例 |
+| LLM 查询规范化与条件抽取（DeepSeek `deepseek-flash`） | 本地 `.env` 配置 DeepSeek，`scripts/llm_check.py` 12/12 通过：中英文带引用回答、库外拒答、中文查询英文规范化、LLM 观点比较结构化条件、知识抽取 8 条候选与人工审核、evidence_semantic + LLM 端到端 |
+| 消融方法对比（no_wiki/no_graph/no_coverage/no_identity 等） | 已扩展 39 篇 / 770 页语料（项目 3）并构建语义索引 2739 块；`experiments/v3_pilot.py` 完成常规 11 种与语义 2 种方法，详见第 18 节，属探索性开发集结果，不作通过/失败断言 |
 
 ## 15. 边界与异常用例（EDGE）
 
@@ -426,3 +437,147 @@ cd ~/Downloads/PaperScope
 | SEC-09 | 未认证访问文件/导出 | 无 token 请求 /documents/{id}/file、/wiki/export | 均 401 | 通过 |
 | SEC-10 | 跨项目 IDOR（回答/证据） | outsider 在自己项目路径下访问他人项目 message_id / evidence_id | 均 404 | 通过 |
 | SEC-11 | 跨项目 IDOR（Wiki） | outsider 在自己项目路径下访问他人项目 Wiki 页面 ID | 404 | 通过 |
+
+## 18. 第二轮扩展专项测试执行记录
+
+执行日期 2026-12-29。以下结果均来自运行中的服务（http://127.0.0.1:8011，`DATA_DIR=data/dev_v2`）与真实 Chrome。
+
+### 18.1 语义基线（SEM，`scripts/semantic_check.py`，12/12 通过）
+
+| 编号 | 检查点 | 结果 |
+|---|---|---|
+| SEM-01 | embed/rerank 量化 ONNX 模型文件与 manifest SHA-256 一致 | 通过 |
+| SEM-02 | 未构建语义索引项目：`/knowledge/status` semantic=false，semantic / evidence_semantic 返回 409 semantic_unavailable | 通过 |
+| SEM-03 | `scripts/build_semantic_index.py` 构建成功且块数 > 0 | 通过 |
+| SEM-04 | 构建后 `/knowledge/status` semantic=true | 通过 |
+| SEM-05 | semantic 检索返回结果、排序分、cosine 与模型元信息 | 通过 |
+| SEM-06 | 同义改写问题的 Top-1 为对应文献（dense.md，Top-3 内） | 通过 |
+| SEM-07 | 中文问题 semantic 检索返回 200 且非空 | 通过 |
+| SEM-08 | evidence_semantic 返回带 evidence_id/char_start/char_end/text 的结果 | 通过 |
+| SEM-09 | evidence_semantic 问答返回 answered，引用锚点全部 verified | 通过 |
+| SEM-10 | 文档变更后语义索引过期，返回 409 且 message 含 stale | 通过 |
+| SEM-11 | 重建语义索引后检索恢复 200 | 通过 |
+| SEM-12 | 非语义 evidence 问答不受语义索引重建影响 | 通过 |
+
+演示项目（14 篇）语义索引 789 块，构建耗时 22.5s；扩展项目（39 篇）2739 块，耗时 80.2s。
+
+### 18.2 LLM 专项（LLM，`scripts/llm_check.py`，12/12 通过）
+
+模型：DeepSeek `deepseek-flash`（`LLM_BASE_URL=https://api.deepseek.com`），本地 `.env` 已加入 `.gitignore`，未提交密钥。
+
+| 编号 | 检查点 | 结果 |
+|---|---|---|
+| LLM-01 | `/system` engines.llm=true 且返回模型名 | 通过 |
+| LLM-02 | 英文科研问答 answered、generator=llm、语句证据 ID 合法、全部引用 verified（无抽取式回退） | 通过 |
+| LLM-03 | 中文问题返回中文回答且引用 verified | 通过 |
+| LLM-04 | 库外问题返回 insufficient_evidence、0 引用 | 通过 |
+| LLM-05 | LLM 查询规范化：中文转英文、fallback=false、抽取 entity/condition 槽位 | 通过 |
+| LLM-06 | 规范化查询的 evidence 检索返回带证据身份结果 | 通过 |
+| LLM-07 | LLM 观点比较 classifier=llm 且输出 structured_conditions | 通过 |
+| LLM-08 | 知识抽取任务创建并完成（progress=100） | 通过 |
+| LLM-09 | 抽取候选字段完整、原文锚点校验全部 verified | 通过 |
+| LLM-10 | 接受候选后状态 accepted 并生成图谱节点/边 | 通过 |
+| LLM-11 | 拒绝候选后状态 rejected 且记录原因 | 通过 |
+| LLM-12 | evidence_semantic + DeepSeek 端到端问答，引用全部 verified | 通过 |
+
+### 18.3 评测管理链路（EVAL，`scripts/evaluation_check.py` + 页面，10/10 通过）
+
+| 编号 | 检查点 | 结果 |
+|---|---|---|
+| EVAL-01 | 演示账号 role=admin | 通过 |
+| EVAL-02/03 | 普通用户 POST /evaluation/runs 返回 403 forbidden；未登录返回 401 | 通过 |
+| EVAL-04 | 管理员触发返回 202 started=true | 通过 |
+| EVAL-05 | 后台 `experiments/run_all.py` 完成后 `/evaluation/runs` 出现新记录 | 通过 |
+| EVAL-06 | 结果含 14 篇/219 页语料、5 种检索方法、问答/立场/主题指标且数值合法 | 通过 |
+| EVAL-07 | latest 别名返回同一次运行结果 | 通过 |
+| EVAL-08 | 非法 run_id 400 invalid_run_id，不存在运行 404 run_not_found | 通过 |
+| EVAL-09 | 普通登录用户可只读读取评测列表 | 通过 |
+| EVAL-UI-01 | 浏览器实验评价页展示统计卡与检索指标表，无错误告警 | 通过 |
+
+### 18.4 非功能：迁移、备份、并发与性能（`scripts/ops_check.py`，17/17 通过）
+
+| 编号 | 检查点 | 结果 |
+|---|---|---|
+| MIG-01..08 | 001 旧库顺序应用 002→005；保留用户/项目/文献/页面/分块/问答/证据/引用/反馈数据；外键与完整性检查通过；重复迁移幂等；旧项目同步生成节点/Wiki；空库全量初始化 | 8/8 通过 |
+| BKP-01..03 | 运行中 SQLite 在线备份（backup API）、integrity_check=ok、外键无违规、包含 5 个迁移版本与演示数据、副本可恢复打开 | 3/3 通过 |
+| CONC-01..02 | 10 线程 60 请求混合只读/检索/evidence 全部 200；p50 112.8ms、p95 529.2ms | 2/2 通过 |
+| CONC-03..04 | 6 线程并发创建项目 ID 唯一；同一项目 4 线程同时提问均返回且引用有效 | 2/2 通过 |
+| PERF-01..02 | 约 400 节 Markdown（115KB，401 块）上传并索引，耗时 0.33s；dynamic 检索均值 16.6ms（单次 12.8–21.6ms） | 2/2 通过 |
+
+补充：`tests/e2e/graph_perf_flow.py` 500 节点 / 1000 关系图谱接口与 Chrome 渲染均通过，页面渲染耗时 3.27s（GP-01/02，2/2）。
+
+### 18.5 可访问性与响应式（A11Y，`tests/e2e/accessibility_flow.py`，9/9 通过）
+
+| 编号 | 检查点 | 结果 |
+|---|---|---|
+| A11Y-01 | 10 个页面可见按钮/图标按钮均有可访问名称 | 通过 |
+| A11Y-02 | 10 个页面可见输入控件均有标签/占位符/aria 名称（修复 12 个 el-select） | 通过 |
+| A11Y-03 | 图片提供 alt 或标记为装饰 | 通过 |
+| A11Y-04 | 键盘 Tab 聚焦表单控件、焦点样式可见、纯键盘输入 Enter 登录成功 | 通过 |
+| A11Y-05 | 文本对比度满足 WCAG AA（首轮 55 处 → 29 处 → 0 处；最低 1.62 → ≥4.5；禁用控件按 WCAG 豁免） | 通过 |
+| A11Y-06 | 每页存在 h1/h2 且 document.title 非空 | 通过 |
+| A11Y-07 | 390px 与 768px 下 10 个页面无横向溢出 | 通过 |
+| A11Y-08 | 巡检期间无 pageerror | 通过 |
+
+### 18.6 消融实验（开发集，探索性）
+
+扩展语料：项目 3「PaperScope 3.0 · RAG 科研开发文献库」39 篇 / 770 页（14 篇演示 + 25 篇 ACL/arXiv），语义索引 2739 块。执行命令（详见 18.8）：
+
+| 方法 | recall@5 | coverage@10 | all@10 | nDCG@10 | MRR | 多论文全覆盖 | 平均耗时 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| bm25 | 0.8409 | 0.9318 | 0.8636 | 0.8484 | 0.9106 | 0.7000 | 7.2 |
+| lsa | 0.8409 | 0.9773 | 0.9545 | 0.8664 | 0.8939 | 0.9000 | 2.8 |
+| dynamic | 0.8864 | 0.9318 | 0.8636 | 0.8697 | 0.9167 | 0.7000 | 13.3 |
+| legacy_wiki | 0.9318 | 0.9773 | 0.9545 | 0.8945 | 0.9242 | 0.9000 | 139.5 |
+| evidence | 0.8636 | 0.9773 | 0.9545 | 0.8886 | 0.9167 | 0.9000 | 39.5 |
+| no_wiki | 0.8864 | 0.9545 | 0.9091 | 0.8808 | 0.9167 | 0.8000 | 28.9 |
+| no_graph | 0.9318 | 0.9773 | 0.9545 | 0.8961 | 0.9205 | 0.9000 | 42.3 |
+| fixed_graph_weights | 0.8864 | 0.9773 | 0.9545 | 0.8898 | 0.9167 | 0.9000 | 37.4 |
+| no_identity | 0.8636 | 0.9773 | 0.9545 | 0.8886 | 0.9167 | 0.9000 | 36.6 |
+| no_coverage | 0.8636 | 0.9318 | 0.8636 | 0.8653 | 0.9167 | 0.7000 | 36.9 |
+| always_graph | 0.8636 | 0.9773 | 0.9545 | 0.8999 | 0.9318 | 0.9000 | 44.2 |
+| semantic | 0.8864 | 1.0000 | 1.0000 | 0.9042 | 0.9432 | 1.0000 | 1917.7 |
+| evidence_semantic | 0.8864 | 0.9773 | 0.9545 | 0.8997 | 0.9409 | 0.9000 | 2957.8 |
+
+观察（探索性，非正式结论）：在本开发集上，语义基线 coverage@10 与多论文全覆盖达到 1.0，nDCG@10 0.9042，优于 evidence_semantic（0.9773 / 0.8997）且成本更低；在常规方法中，去掉 coverage 选择使多论文全覆盖从 0.90 降至 0.70，去掉 Wiki 使从 0.90 降至 0.80；去掉图谱或固定图权重未见稳定下降。与仓库既有记录一致：当前候选算法的图扩展与集合排序仍需在强语义基线下进一步改进，不能宣称全面超越强基线。
+
+### 18.7 部署配置检查（静态）
+
+- `docker compose -f docker-compose.yml config` 退出码 0，解析出 `app`（Dockerfile `deploy/Dockerfile`）与 `nginx:1.27.3-alpine` 两个服务；`.env` 通过 `env_file` 可选加载；`deploy/Dockerfile` 中 `frontend/package.json`、`package-lock.json`、`backend/requirements.txt`、`data/demo_papers/manifest.json`、`data/evaluation/`、`deploy/nginx.conf` 均存在。
+- **未执行**容器实际构建与启动：本机 Docker CLI 存在但 Docker daemon 未运行（`docker info` 退出码 1），属于环境限制；待 Docker Desktop 启动后可执行 `docker compose up -d --build` 验证。
+
+### 18.8 第二轮复现命令
+
+```sh
+cd ~/Downloads/PaperScope
+
+# 1) 语义基线（需先安装 backend/requirements-semantic.txt 并准备 data/models/{embed,rerank}）
+DATA_DIR=data/dev_v2 .venv/bin/python scripts/build_semantic_index.py --project 1
+DATA_DIR=data/dev_v2 .venv/bin/python scripts/semantic_check.py --base http://127.0.0.1:8011
+
+# 2) LLM 专项（在项目根目录 .env 配置 LLM_BASE_URL/LLM_MODEL/LLM_API_KEY 后重启服务）
+DATA_DIR=data/dev_v2 .venv/bin/python scripts/llm_check.py --base http://127.0.0.1:8011
+
+# 3) 浏览器 UI / 可访问性 / 图谱压测
+.venv/bin/python tests/e2e/ui_acceptance_flow.py --base http://127.0.0.1:8011 --channel chrome
+.venv/bin/python tests/e2e/accessibility_flow.py --base http://127.0.0.1:8011 --channel chrome
+.venv/bin/python tests/e2e/graph_perf_flow.py --base http://127.0.0.1:8011 --channel chrome
+
+# 4) 评测管理链路与非功能
+.venv/bin/python scripts/evaluation_check.py --base http://127.0.0.1:8011
+.venv/bin/python scripts/ops_check.py --base http://127.0.0.1:8011
+
+# 5) 扩展语料与消融（需联网下载 25 篇公开论文）
+DATA_DIR=data/dev_v2 .venv/bin/python scripts/expand_research_corpus.py
+DATA_DIR=data/dev_v2 .venv/bin/python scripts/build_semantic_index.py --project 3
+DATA_DIR=data/dev_v2 .venv/bin/python experiments/v3_pilot.py --project 3
+DATA_DIR=data/dev_v2 .venv/bin/python experiments/v3_pilot.py --project 3 --semantic
+
+# 6) 回归
+.venv/bin/python scripts/functional_check.py --base http://127.0.0.1:8011
+.venv/bin/python scripts/innovation_check.py --base http://127.0.0.1:8011
+.venv/bin/python scripts/edge_security_check.py --base http://127.0.0.1:8011
+.venv/bin/python -m pytest backend/tests -q
+```
+
+补充说明：`scripts/semantic_check.py` 与 `scripts/llm_check.py` 会创建并清理临时项目；`tests/e2e/accessibility_flow.py` 的 EVAL-UI-01 依赖已存在至少一次 `experiments/run_all.py` 运行结果（可先执行 `scripts/evaluation_check.py`）。脚本结果 JSON 已加入 `.gitignore`，不提交到仓库。
