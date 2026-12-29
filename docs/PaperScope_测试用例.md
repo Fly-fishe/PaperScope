@@ -16,6 +16,7 @@
 | API 功能用例（AUTH/PROJ/DOC/SRCH/ANS/CMP/REV/KG/WIKI/READ/JOB/SYS） | 158 | 158 通过 | `scripts/functional_check.py` 对运行中的服务执行，本轮两次运行均全部通过 |
 | 后端单元/接口测试（pytest） | 32 | 32 通过 | `backend/tests`（含本轮新增 2 个回归用例） |
 | 创新点功能验证（INNO） | 31 | 31 通过 | `scripts/innovation_check.py`，覆盖 P1 证据身份/条件覆盖/融合检索、P2 条件感知比较、P3 版本感知 Wiki 维护；另有 1 项覆盖变化观测 |
+| 边界/权限/安全测试（EDGE/PERM/SEC） | 58 | 58 通过 | `scripts/edge_security_check.py`：空状态与输入边界、多格式导入与失败状态、角色权限矩阵、注入/XSS 存储/响应头/错误泄露/IDOR |
 | 演示流程冒烟（smoke_demo） | 1 套 | 通过 | 14/14 篇文献、219 页；7 道问答（含 1 道正确拒答）、1 次比较、1 次综述与趋势 |
 | 前端构建检查 | 1 | 通过 | `vue-tsc --noEmit && vite build` |
 | 浏览器 UI 手工用例（UI） | 20 | 待人工执行 | 本轮环境未安装 Playwright（Python 3.14 无可用 wheel），仓库自带 `tests/e2e/*` 可在旧版 Python 环境执行 |
@@ -38,6 +39,8 @@ cd ~/Downloads/PaperScope
 .venv/bin/python -m pytest backend/tests -q
 .venv/bin/python scripts/functional_check.py --base http://127.0.0.1:8011
 .venv/bin/python scripts/smoke_demo.py --base http://127.0.0.1:8011
+.venv/bin/python scripts/innovation_check.py --base http://127.0.0.1:8011
+.venv/bin/python scripts/edge_security_check.py --base http://127.0.0.1:8011
 ```
 
 ## 1. 账户与认证（AUTH）
@@ -348,3 +351,78 @@ cd ~/Downloads/PaperScope
 | 强语义基线（BGE-small 稠密向量 + BGE-reranker，semantic / evidence_semantic） | 本地未安装 `onnxruntime`/`tokenizers` 与模型权重，接口正确返回 409 semantic_unavailable（SRCH-07/08） |
 | LLM 查询规范化与条件抽取（DeepSeek） | 未配置 LLM_BASE_URL/LLM_MODEL，已验证规则回退（INNO-09）与模型缺失提示（JOB-01、ANS-18、WIKI 相关） |
 | 消融方法对比（no_wiki/no_graph/no_coverage/no_identity 等） | 属 `experiments/v3_pilot.py` 开发集评测，需要 39 篇扩展语料与语义模型，不在功能测试范围 |
+
+## 15. 边界与异常用例（EDGE）
+
+本轮脚本 `scripts/edge_security_check.py` 执行，测试数据为临时测试项目（4 篇 Markdown + docx/pptx/html/txt + 异常文件）。复现命令见文首。
+
+| 编号 | 用例 | 操作/检查点 | 预期结果 | 结果 |
+|---|---|---|---|---|
+| EDGE-01 | 空项目检索 | 0 篇文献项目 POST /search | 200，results 为空 | 通过 |
+| EDGE-02 | 空项目问答 | 0 篇文献项目 POST /answers | 200，status=insufficient_evidence，无引用 | 通过 |
+| EDGE-03 | 空项目综述/趋势 | POST /reviews、GET /trends | 422，insufficient_documents | 通过 |
+| EDGE-04 | 空项目图谱/洞察/状态 | GET /graph、/knowledge/insights、/knowledge/status | 200，节点/年度/计数均为空 | 通过 |
+| EDGE-05 | 空项目 Wiki | GET /wiki/pages、/wiki/export、/wiki/lint | 列表 []、导出合法 ZIP、lint 空 | 通过 |
+| EDGE-06 | 项目名超长 | POST /projects name 长度 81 | 422 | 通过 |
+| EDGE-07 | 文献标题超长 | PATCH /documents title 长度 301 | 422 | 通过 |
+| EDGE-08 | 主张长度边界 | 比较 claim 长度 2 / 501 | 均 422 | 通过 |
+| EDGE-09 | 标签数量超限 | 提交 21 个 tags | 422 | 通过 |
+| EDGE-10 | 单次上传文件数超限 | 一次上传 31 个文件 | 413，too_many_files | 通过 |
+| EDGE-11 | 单文件大小超限 | 上传 26MB 文件（上限 25MB） | 413，file_too_large | 通过 |
+| EDGE-12 | DOCX 导入 | 上传最小 docx | indexed，location_unit=section，chunks>0 | 通过 |
+| EDGE-13 | PPTX 导入 | 上传最小 pptx | indexed，location_unit=slide，chunks>0 | 通过 |
+| EDGE-14 | HTML 导入 | 上传 html | indexed，location_unit=section | 通过 |
+| EDGE-15 | TXT 导入 | 上传 txt | indexed，location_unit=section | 通过 |
+| EDGE-16 | 无文本 PDF | 上传空白页 PDF | status=failed，error_code=no_text | 通过 |
+| EDGE-17 | 损坏 PDF | 上传 %PDF 头但结构损坏的文件 | status=failed，error_code 为 invalid_pdf/parse_failed | 通过 |
+| EDGE-18 | 删除文档后证据快照 | 提问产生引用→删除该文献→GET /evidence/{id} 并检索哨兵词 | 证据 200，document_available=false，verified=false；检索不再出现该文献 | 通过 |
+| EDGE-19 | 不存在的文档 | GET /documents/999999 | 404 | 通过 |
+| EDGE-20 | 不存在的比较记录 | GET /comparisons/999999 | 404 | 通过 |
+| EDGE-21 | 不存在的综述记录 | GET /reviews/999999 | 404 | 通过 |
+| EDGE-22 | 不存在的 Wiki 页面 | GET /wiki/pages/999999 | 404 | 通过 |
+| EDGE-23 | 不存在的索引任务 | GET /tasks/999999 | 404 | 通过 |
+| EDGE-24 | 同一 Wiki 修订并发编辑 | owner 与 editor 基于同一 base_revision 先后 PATCH | 先到 200，后到 409 | 通过 |
+| EDGE-25 | 同一综述修订并发保存 | owner 与 editor 基于同一 base_revision 先后 PUT draft | 先到 200，后到 409 | 通过 |
+| EDGE-26 | 笔记正文超长 | POST notes body 长度 20001 | 422 | 通过 |
+| EDGE-27 | 伪造 token | 任意字符串作 Bearer token 访问 /auth/me | 401 | 通过 |
+| EDGE-28 | 中文/emoji 标签 | PATCH tags=["检索增强", "🚀 向量"] | 200，原样保存返回 | 通过 |
+| EDGE-29 | 空白 Markdown | 上传仅含空白的 md | status=failed，error_code=no_text | 通过 |
+| EDGE-30 | 重复删除已删除文档 | 对已删除文档再次 DELETE | 404 | 通过 |
+
+## 16. 权限矩阵用例（PERM）
+
+角色：owner（项目创建者）、editor（POST /members 添加）、viewer（只读成员）、admin（内置演示账号 role=admin）、outsider（非成员）。
+
+| 编号 | 用例 | 操作/检查点 | 预期结果 | 结果 |
+|---|---|---|---|---|
+| PERM-01 | editor 上传文档 | editor POST /documents | 202 接受 | 通过 |
+| PERM-02 | editor 提问 | editor POST /answers | 200，返回合法状态 | 通过 |
+| PERM-03 | editor 观点比较 | editor POST /comparisons | 200 | 通过 |
+| PERM-04 | editor 生成综述 | editor POST /reviews | 200 | 通过 |
+| PERM-05 | editor Wiki 创建与编辑 | editor POST /wiki/pages、PATCH | 201 + 200 | 通过 |
+| PERM-06 | editor 修改项目设置 | editor PATCH /projects/{id} | 403 | 通过 |
+| PERM-07 | editor 删除项目 | editor DELETE /projects/{id} | 403 | 通过 |
+| PERM-08 | editor 添加成员 | editor POST /members | 403 | 通过 |
+| PERM-09 | 角色变更生效 | owner 将 viewer 改为 editor 后其上传文档 | 成员角色=editor，上传 202 | 通过 |
+| PERM-10 | admin 跨项目访问 | 演示 admin 账号 GET 非成员项目 | 200，my_role=owner | 通过 |
+| PERM-11 | viewer 个人笔记 | viewer POST /reader/{doc}/notes | 201，仅自己可见 | 通过 |
+| PERM-12 | viewer 删除文档 | viewer DELETE /documents/{id} | 403 | 通过 |
+| PERM-13 | viewer 编辑已有 Wiki | viewer PATCH /wiki/pages/{id} | 403 | 通过 |
+| PERM-14 | 非成员读取文献 | outsider GET 文档详情/页面/原文件 | 均 404 | 通过 |
+| PERM-15 | 非成员创建笔记 | outsider POST /reader/{doc}/notes | 404 | 通过 |
+
+## 17. 安全用例（SEC）
+
+| 编号 | 用例 | 操作/检查点 | 预期结果 | 结果 |
+|---|---|---|---|---|
+| SEC-01 | SQL 注入登录 | email=`' OR '1'='1` 登录 | 401 | 通过 |
+| SEC-02 | 检索 SQL 注入 | query=`' OR 1=1 --` 走 bm25 检索 | 200，不报 500，结果仅属于本项目 | 通过 |
+| SEC-03 | Wiki SQL 注入 | q / wiki 检索使用注入字符串 | 200，正常处理 | 通过 |
+| SEC-04 | XSS 载荷存储 | Wiki 正文写入 `<script>`/`onerror` 载荷后回读 | 原样作为文本存储（前端另有 DOMPurify 净化） | 通过 |
+| SEC-05 | 上传文件安全响应头 | 下载上传的 HTML，检查响应头 | Content-Security-Policy 含 sandbox；X-Content-Type-Options=nosniff | 通过 |
+| SEC-06 | 错误信息泄露 | 触发 404/422/415 响应检查正文 | 不含 traceback、sqlite3、本机路径、.py 文件名 | 通过 |
+| SEC-07 | 畸形 JSON 请求体 | POST /projects 发送非法 JSON | 4xx，非 500 | 通过 |
+| SEC-08 | 超长查询字符串 | query 长度 501 | 422 | 通过 |
+| SEC-09 | 未认证访问文件/导出 | 无 token 请求 /documents/{id}/file、/wiki/export | 均 401 | 通过 |
+| SEC-10 | 跨项目 IDOR（回答/证据） | outsider 在自己项目路径下访问他人项目 message_id / evidence_id | 均 404 | 通过 |
+| SEC-11 | 跨项目 IDOR（Wiki） | outsider 在自己项目路径下访问他人项目 Wiki 页面 ID | 404 | 通过 |
