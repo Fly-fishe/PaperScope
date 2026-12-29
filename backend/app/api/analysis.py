@@ -204,6 +204,8 @@ def conversation(project_id: int, conversation_id: int, user: dict = Depends(cur
 def delete_conversation(project_id: int, conversation_id: int, user: dict = Depends(current_user),
                         conn: sqlite3.Connection = Depends(get_conn)):
     require_project(conn, user, project_id)
+    conn.execute("DELETE FROM citations WHERE message_id IN (SELECT id FROM messages WHERE conversation_id = ?)",
+                 (conversation_id,))
     conn.execute("DELETE FROM evidence WHERE message_id IN (SELECT id FROM messages WHERE conversation_id = ?)", (conversation_id,))
     deleted = conn.execute("DELETE FROM conversations WHERE id = ? AND project_id = ? AND user_id = ?",
                            (conversation_id, project_id, user["id"])).rowcount
