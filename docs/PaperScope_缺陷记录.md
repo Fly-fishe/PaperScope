@@ -14,12 +14,12 @@
 
 | 缺陷编号 | 标题 | 模块 | 严重级别 | 优先级 | 状态 | 发现日期 | 修复提交 |
 |---|---|---|---|---|---|---|---|
-| BUG-001 | 删除含问答记录的项目返回 500（外键约束失败） | backend / 项目 API | S2 严重 | P1 高 | 已关闭 | 2026-12-29 | `7e6465a` |
-| BUG-002 | 删除含引用回答的会话返回 500（外键约束失败） | backend / 问答 API | S2 严重 | P1 高 | 已关闭 | 2026-12-29 | `635118d` |
-| BUG-003 | 综述页在 390px 窄屏下横向溢出 | frontend / 综述页 | S3 一般 | P2 中 | 已关闭 | 2026-12-29 | `fe57d8d` |
-| BUG-004 | 删除项目未清理语义索引缓存，项目 ID 复用后误报 semantic=true | backend / 语义检索 | S3 一般 | P2 中 | 已关闭 | 2026-12-29 | `d401d47` |
-| BUG-005 | 下拉控件缺少可访问名称、问答页缺少 h1/h2 标题 | frontend / 无障碍 | S4 轻微 | P3 低 | 已关闭 | 2026-12-29 | `fe57d8d` |
-| BUG-006 | 浅色主题多处文本对比度不满足 WCAG AA | frontend / 无障碍 | S4 轻微 | P3 低 | 已关闭 | 2026-12-29 | `fe57d8d` |
+| BUG-001 | 删除含问答记录的项目返回 500（外键约束失败） | backend / 项目 API | S2 严重 | P1 高 | 已关闭 | 2026-12-29 | `59aa758` |
+| BUG-002 | 删除含引用回答的会话返回 500（外键约束失败） | backend / 问答 API | S2 严重 | P1 高 | 已关闭 | 2026-12-29 | `f27fab8` |
+| BUG-003 | 综述页在 390px 窄屏下横向溢出 | frontend / 综述页 | S3 一般 | P2 中 | 已关闭 | 2026-12-29 | `7f66fbc` |
+| BUG-004 | 删除项目未清理语义索引缓存，项目 ID 复用后误报 semantic=true | backend / 语义检索 | S3 一般 | P2 中 | 已关闭 | 2026-12-29 | `68d1828` |
+| BUG-005 | 下拉控件缺少可访问名称、问答页缺少 h1/h2 标题 | frontend / 无障碍 | S4 轻微 | P3 低 | 已关闭 | 2026-12-29 | `7f66fbc` |
+| BUG-006 | 浅色主题多处文本对比度不满足 WCAG AA | frontend / 无障碍 | S4 轻微 | P3 低 | 已关闭 | 2026-12-29 | `7f66fbc` |
 
 ---
 
@@ -36,7 +36,7 @@
 | 复现概率 | 必现（100%） |
 | 影响模块 | `backend/app/api/projects.py` → `DELETE /api/v1/projects/{project_id}` |
 | 引入版本 | 初始导入 `14f8250`（`main` 分支已存在，非本分支引入） |
-| 修复提交 | `7e6465a`（fix/project-delete-citations） |
+| 修复提交 | `59aa758`（fix/project-delete-citations） |
 | 关联用例 | PROJ-14、pytest `test_delete_project_removes_citations_and_knowledge` |
 | 状态 | 已关闭（修复并回归通过） |
 
@@ -125,7 +125,7 @@ conn.execute(
 | 复现概率 | 必现（100%） |
 | 影响模块 | `backend/app/api/analysis.py` → `DELETE /api/v1/projects/{project_id}/conversations/{conversation_id}` |
 | 引入版本 | 初始导入 `14f8250`（`main` 分支已存在，非本分支引入） |
-| 修复提交 | `635118d`（fix/project-delete-citations） |
+| 修复提交 | `f27fab8`（fix/project-delete-citations） |
 | 关联用例 | ANS-20、pytest `test_delete_conversation_with_citations` |
 | 状态 | 已关闭（修复并回归通过） |
 
@@ -204,7 +204,7 @@ conn.execute("DELETE FROM evidence WHERE message_id IN (SELECT id FROM messages 
 | 发现阶段 | 浏览器 UI 自动化验收（UI-20c 390px 窄屏巡检） |
 | 复现概率 | 必现（100%，390px 视口） |
 | 影响模块 | `frontend/src/views/ReviewView.vue`（综述/趋势页 `.review-editor-grid`） |
-| 修复提交 | `fe57d8d`（换行符规范化 `9881a5e`） |
+| 修复提交 | `7f66fbc`（换行符规范化 `7bde562`） |
 | 关联用例 | UI-20c、A11Y-07 |
 | 状态 | 已关闭（修复并回归通过） |
 
@@ -268,7 +268,7 @@ conn.execute("DELETE FROM evidence WHERE message_id IN (SELECT id FROM messages 
 | 发现阶段 | 语义基线专项验证与 LLM 模式功能回归 |
 | 复现概率 | 必现（删除含语义索引的项目后新建项目并复用 ID） |
 | 影响模块 | `backend/app/api/projects.py` → `DELETE /api/v1/projects/{project_id}` |
-| 修复提交 | `d401d47` |
+| 修复提交 | `68d1828` |
 | 关联用例 | pytest `test_delete_project_removes_citations_and_knowledge`、SEM-01..12、KG-20 |
 | 状态 | 已关闭（修复并回归通过） |
 
@@ -335,7 +335,7 @@ conn.execute("DELETE FROM evidence WHERE message_id IN (SELECT id FROM messages 
 | 缺陷类型 | 无障碍缺陷（WCAG 2.1 AA / 语义结构） |
 | 发现阶段 | 浏览器可访问性自动化巡检（A11Y-02、A11Y-06） |
 | 影响模块 | LibraryView / SearchView / AskView / CompareView / ReviewView / EvaluationView |
-| 修复提交 | `fe57d8d` |
+| 修复提交 | `7f66fbc` |
 | 关联用例 | A11Y-01..A11Y-08 |
 | 状态 | 已关闭（修复并回归通过） |
 
@@ -390,7 +390,7 @@ conn.execute("DELETE FROM evidence WHERE message_id IN (SELECT id FROM messages 
 | 缺陷类型 | 无障碍缺陷（文本对比度） |
 | 发现阶段 | 浏览器可访问性自动化巡检（A11Y-05） |
 | 影响模块 | `frontend/src/style.css` 及 Element Plus 浅色主题变量 |
-| 修复提交 | `fe57d8d` |
+| 修复提交 | `7f66fbc` |
 | 关联用例 | A11Y-05 |
 | 状态 | 已关闭（修复并回归通过） |
 
@@ -440,4 +440,4 @@ conn.execute("DELETE FROM evidence WHERE message_id IN (SELECT id FROM messages 
 
 | 日期 | BUG-001 | BUG-002 | BUG-003 | BUG-004 | BUG-005 | BUG-006 |
 |---|---|---|---|---|---|---|
-| 2026-12-29 | 发现 → 定位根因 → 修复（`7e6465a`）→ 回归通过 → 关闭 | 发现（测试用例执行）→ 定位根因 → 修复（`635118d`）→ 回归通过 → 关闭 | 发现（UI-20c）→ 修复（`fe57d8d`）→ 回归通过 → 关闭 | 发现（语义基线测试）→ 修复（`d401d47`）→ 回归通过 → 关闭 | 发现（可访问性巡检）→ 修复（`fe57d8d`）→ 回归通过 → 关闭 | 发现（可访问性巡检）→ 修复（`fe57d8d`）→ 回归通过 → 关闭 |
+| 2026-12-29 | 发现 → 定位根因 → 修复（`59aa758`）→ 回归通过 → 关闭 | 发现（测试用例执行）→ 定位根因 → 修复（`f27fab8`）→ 回归通过 → 关闭 | 发现（UI-20c）→ 修复（`7f66fbc`）→ 回归通过 → 关闭 | 发现（语义基线测试）→ 修复（`68d1828`）→ 回归通过 → 关闭 | 发现（可访问性巡检）→ 修复（`7f66fbc`）→ 回归通过 → 关闭 | 发现（可访问性巡检）→ 修复（`7f66fbc`）→ 回归通过 → 关闭 |
