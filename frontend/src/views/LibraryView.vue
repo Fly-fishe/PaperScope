@@ -10,7 +10,7 @@
       </div>
       <div class="row">
         <el-button v-if="canEdit" @click="discoverOpen=true">DOI / 标题检索</el-button><span class="subtle">分块策略</span>
-        <el-select :model-value="project.chunk_strategy" style="width: 170px" :disabled="project.my_role !== 'owner'"
+        <el-select :model-value="project.chunk_strategy" aria-label="分块策略" style="width: 170px" :disabled="project.my_role !== 'owner'"
                    @change="setStrategy">
           <el-option value="structural" label="结构感知自适应（改进）" />
           <el-option value="fixed" label="固定窗口（基线）" />
@@ -37,13 +37,13 @@
     <div class="panel">
       <div class="row filters">
         <el-input v-model="filters.q" placeholder="搜索标题或作者" clearable style="width: 220px" />
-        <el-select v-model="filters.tag" placeholder="标签" clearable style="width: 200px">
+        <el-select v-model="filters.tag" aria-label="标签筛选" placeholder="标签" clearable style="width: 200px">
           <el-option v-for="t in allTags" :key="t" :label="t" :value="t" />
         </el-select>
-        <el-select v-model="filters.year" placeholder="年份" clearable style="width: 110px">
+        <el-select v-model="filters.year" aria-label="年份筛选" placeholder="年份" clearable style="width: 110px">
           <el-option v-for="y in allYears" :key="y" :label="y" :value="y" />
         </el-select>
-        <el-checkbox v-model="favoriteOnly">仅收藏</el-checkbox><el-select v-model="filters.status" placeholder="状态" clearable style="width: 110px">
+        <el-checkbox v-model="favoriteOnly">仅收藏</el-checkbox><el-select v-model="filters.status" aria-label="状态筛选" placeholder="状态" clearable style="width: 110px">
           <el-option v-for="(s, key) in STATUS" :key="key" :label="s.text" :value="key" />
         </el-select>
       </div>
@@ -90,7 +90,7 @@
           </div>
           <el-form-item label="发表场所"><el-input v-model="edit.venue" /></el-form-item>
           <el-form-item label="标签">
-            <el-select v-model="edit.tags" multiple filterable allow-create default-first-option style="width: 100%">
+            <el-select v-model="edit.tags" aria-label="标签" multiple filterable allow-create default-first-option style="width: 100%">
               <el-option v-for="t in allTags" :key="t" :label="t" :value="t" />
             </el-select>
           </el-form-item>

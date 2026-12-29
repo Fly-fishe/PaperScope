@@ -4,17 +4,17 @@
     <aside class="col left panel">
       <el-button type="primary" plain style="width: 100%" @click="newConversation">新对话</el-button>
       <h3>文献范围</h3>
-      <el-select v-model="scope" multiple collapse-tags collapse-tags-tooltip placeholder="全部已索引文献" clearable style="width: 100%">
+      <el-select v-model="scope" aria-label="文献范围" multiple collapse-tags collapse-tags-tooltip placeholder="全部已索引文献" clearable style="width: 100%">
         <el-option v-for="d in documents" :key="d.id" :label="d.title" :value="d.id" />
       </el-select>
       <h3>回答引擎</h3>
-      <el-select v-model="engine" style="width: 100%">
+      <el-select v-model="engine" aria-label="回答引擎" style="width: 100%">
         <el-option value="extractive" label="抽取式（离线，无需模型）" />
         <el-option value="llm" :label="`大模型${system?.engines.llm ? '（' + system.llm_model + '）' : '（未配置）'}`" :disabled="!system?.engines.llm" />
         <el-option value="paperqa" :label="`PaperQA2${system?.engines.paperqa ? '' : '（未配置）'}`" :disabled="!system?.engines.paperqa" />
       </el-select>
       <h3>检索方法</h3>
-      <el-select v-model="retrievalMethod" style="width:100%"><el-option value="evidence" label="证据覆盖融合（实验）"/><el-option v-if="semanticReady" value="evidence_semantic" label="BGE 语义证据融合"/><el-option value="dynamic" label="原始动态检索"/><el-option value="wiki" label="原 Wiki 图谱融合"/></el-select>
+      <el-select v-model="retrievalMethod" aria-label="检索方法" style="width:100%"><el-option value="evidence" label="证据覆盖融合（实验）"/><el-option v-if="semanticReady" value="evidence_semantic" label="BGE 语义证据融合"/><el-option value="dynamic" label="原始动态检索"/><el-option value="wiki" label="原 Wiki 图谱融合"/></el-select>
       <h3>历史会话</h3>
       <div v-if="!conversations.length" class="subtle">暂无历史</div>
       <div v-for="c in conversations" :key="c.id" class="history" :class="{ active: c.id === conversationId }" @click="openConversation(c.id)">
@@ -35,7 +35,7 @@
     <section class="col center">
       <div ref="thread" class="thread">
         <div v-if="!turns.length" class="panel welcome">
-          <h3>向文献库提问</h3>
+          <h2>向文献库提问</h2>
           <p class="subtle">回答中的每个编号都对应一段可核验的原文。点击编号，右栏会定位到对应论文、页码和原文片段。</p>
           <div class="row">
             <el-button v-for="q in examples" :key="q" size="small" round @click="question = q">{{ q }}</el-button>
@@ -330,6 +330,7 @@ onMounted(async () => {
 .del { cursor: pointer; }
 .center { display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
 .thread { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 16px; padding-right: 4px; }
+.welcome h2 { font-size: 17px; margin: 0 0 8px; }
 .welcome p { line-height: 1.7; }
 .welcome .el-button { white-space: normal; height: auto; padding: 6px 12px; text-align: left; max-width: 100%; margin-left: 0; }
 .question { align-self: flex-end; background: var(--accent); color: #fff; padding: 10px 14px; border-radius: 14px 14px 4px 14px; max-width: 85%; line-height: 1.5; }

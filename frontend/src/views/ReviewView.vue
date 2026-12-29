@@ -16,7 +16,7 @@
         <el-slider v-model="params.time_weight" :min="0" :max="0.9" :step="0.05" style="width: 160px" />
         <span class="mono">{{ params.time_weight.toFixed(2) }}</span>
         <span class="subtle">主题数</span>
-        <el-select v-model="params.k" clearable placeholder="自动（轮廓系数）" style="width: 150px">
+        <el-select v-model="params.k" aria-label="主题数" clearable placeholder="自动（轮廓系数）" style="width: 150px">
           <el-option v-for="k in [2, 3, 4, 5, 6]" :key="k" :label="k" :value="k" />
         </el-select>
         <div class="spacer" />
@@ -189,6 +189,8 @@ onMounted(async () => {
 .draft { margin-top: 16px; }
 .draft h3 { margin: 0; }
 .review-editor-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
-.review-sources{border-left:1px solid var(--line);padding:12px;max-height:850px;overflow:auto}
-@media(max-width:1000px){.review-editor-grid{grid-template-columns:1fr}.review-sources{border-left:0;border-top:1px solid var(--line);max-height:450px}}
+.review-editor-grid>*{min-width:0}
+.review-editor-grid :deep(.markdown){overflow-wrap:anywhere}
+.review-sources{border-left:1px solid var(--line);padding:12px;max-height:850px;overflow:auto;min-width:0}
+@media(max-width:1000px){.review-editor-grid{grid-template-columns:minmax(0,1fr)}.review-sources{border-left:0;border-top:1px solid var(--line);max-height:450px}}
 </style>

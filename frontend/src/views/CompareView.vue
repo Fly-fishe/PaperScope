@@ -14,11 +14,11 @@
           <el-button v-for="s in samples" :key="s" size="small" round @click="claim = s">{{ s.slice(0, 36) }}…</el-button>
         </div>
         <h3>选择论文（至少 2 篇）</h3>
-        <el-select v-model="selected" multiple filterable style="width: 100%" placeholder="选择要比较的论文">
+        <el-select v-model="selected" aria-label="选择要比较的论文" multiple filterable style="width: 100%" placeholder="选择要比较的论文">
           <el-option v-for="d in documents" :key="d.id" :label="`${d.title}（${d.year || 'n.d.'}）`" :value="d.id" />
         </el-select>
         <div class="row" style="margin-top: 12px">
-          <el-select v-model="engine" style="width: 180px">
+          <el-select v-model="engine" aria-label="比较引擎" style="width: 180px">
             <el-option value="rules" label="规则分类器（离线）" />
             <el-option value="llm" label="大模型分类" :disabled="!llm" />
           </el-select>

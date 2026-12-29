@@ -158,6 +158,40 @@ def test_delete_removes_from_retrieval_but_keeps_snapshot(client, alice):
     assert not evidence["verification"]["verified"]
 
 
+def test_delete_project_removes_citations_and_knowledge(client, alice):
+    project_id = client.post(f"{API}/projects", json={"name": "delete-full"}, headers=alice).json()["id"]
+    files = [("files", (name, text.encode(), "text/markdown")) for name, text in DOCS.items()]
+    client.post(f"{API}/projects/{project_id}/documents", files=files, headers=alice)
+    answer = client.post(f"{API}/projects/{project_id}/answers",
+                         json={"question": "What are in-batch negatives in dual encoder training?"},
+                         headers=alice).json()
+    assert answer["citations"]
+    assert client.get(f"{API}/projects/{project_id}/graph", headers=alice).status_code == 200
+    from app.config import settings
+    semantic_files = [settings.vector_dir / f"semantic-{project_id}-{s}.npz" for s in ("fixed", "structural")]
+    for path in semantic_files:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"stale")
+    response = client.delete(f"{API}/projects/{project_id}", headers=alice)
+    assert response.status_code == 200, response.text
+    assert not any(path.exists() for path in semantic_files)
+    assert client.get(f"{API}/projects/{project_id}", headers=alice).status_code == 404
+    assert client.post(f"{API}/projects/{project_id}/search", json={"query": "in-batch negatives"}, headers=alice).status_code == 404
+
+
+def test_delete_conversation_with_citations(client, alice):
+    project_id = client.post(f"{API}/projects", json={"name": "conversation-delete"}, headers=alice).json()["id"]
+    files = [("files", (name, text.encode(), "text/markdown")) for name, text in DOCS.items()]
+    client.post(f"{API}/projects/{project_id}/documents", files=files, headers=alice)
+    answer = client.post(f"{API}/projects/{project_id}/answers",
+                         json={"question": "What are in-batch negatives in dual encoder training?"},
+                         headers=alice).json()
+    assert answer["citations"] and answer["conversation_id"]
+    conversation_id = answer["conversation_id"]
+    assert client.delete(f"{API}/projects/{project_id}/conversations/{conversation_id}", headers=alice).status_code == 200
+    assert client.get(f"{API}/projects/{project_id}/conversations/{conversation_id}", headers=alice).status_code == 404
+
+
 def test_pdf_page_citation(client, alice):
     if not DPR.is_file():
         import pytest

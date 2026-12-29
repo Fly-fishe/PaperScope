@@ -14,3 +14,7 @@ tests/e2e/screenshots/
 frontend/dist-v2/
 data/dev_v2/
 data/models/
+
+# Test script result artifacts
+scripts/*_results.json
+tests/e2e/*_results.json
