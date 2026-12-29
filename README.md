@@ -8,6 +8,13 @@
 > **实现状态（2026-12-17）**：五个模块的 Web 系统已实现（`backend/` FastAPI + `frontend/` Vue 3），含权限隔离、14 篇演示论文、可复现实验和测试。
 > 安装运行、架构与接口见 [docs/系统说明.md](docs/系统说明.md)，实验结果与局限见 [docs/实验报告.md](docs/实验报告.md)。下文为原项目方案，保留不变。
 
+> **分支补充（2026-12-29，`fix/project-delete-citations`，提交人：dandan-xxy，PR #1）**：
+> - 修复 6 个缺陷：项目/会话删除 500（外键约束）、综述页 390px 窄屏横向溢出、删除项目遗留语义索引缓存导致项目 ID 复用后误报 `semantic=true`、12 个下拉控件缺少可访问名称与问答页缺少主标题、浅色主题 55 处文本对比度不达 WCAG AA。
+> - 补充自动化验证：API 功能 158 条、pytest 32 条、创新点 P1/P2/P3 31 条、边界/权限/安全 58 条、浏览器 UI 20 条、语义基线 12 条、DeepSeek LLM 12 条、评测管理链路 10 条、迁移/备份/并发/性能 17 条、可访问性 9 条、500 节点图谱渲染 2 条，共 360+ 项校验全部通过。
+> - 接入 BGE-small-en-v1.5 + BGE-reranker-base 语义基线与 DeepSeek `deepseek-flash`，并在 39 篇扩展语料（770 页）上完成 13 种方法的消融实验；开发集上语义基线 coverage@10 为 1.0、nDCG@10 为 0.9042，当前 evidence_semantic 为 0.9773 / 0.8997，属探索性结果，不作为正式结论。
+> - 缺陷报告见 [docs/PaperScope_缺陷记录.md](docs/PaperScope_缺陷记录.md)，测试用例与第二轮结果见 [docs/PaperScope_测试用例.md](docs/PaperScope_测试用例.md)；测试脚本位于 `scripts/*_check.py` 与 `tests/e2e/*_flow.py`。
+> - 遗留说明：Docker Compose 配置静态校验通过，但本机 Docker daemon 未启动，容器构建与运行验证尚未执行；`.env` 中密钥为本机配置，未提交仓库。
+
 ## 1. 项目主题
 
 本项目拟设计并实现一个面向科研人员、教师和学生的科研文献智能问答与分析系统。系统以开源项目 [PaperQA2](https://github.com/Future-House/paper-qa) 为核心能力底座，对 PDF、Word、PPT、Markdown 等科研资料进行解析、索引和检索，并生成带有论文来源、页码及证据片段的回答。
