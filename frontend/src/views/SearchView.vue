@@ -3,7 +3,7 @@
     <div class="view-heading"><div><h1>知识检索</h1><p>从 Wiki 概念发现关联论文，再回到原文证据。</p></div><el-button @click="router.push(base+'/graph')">探索知识图谱 ↗</el-button></div>
     <section class="search-command">
       <div class="search-field"><el-icon><Search/></el-icon><input v-model="query" placeholder="输入问题，例如 How can the storage footprint of token-level vectors be shrunk?" @keydown.enter="search"/><el-button type="primary" :loading="busy" :disabled="query.trim().length<2" @click="search">检索</el-button></div>
-      <div class="row search-modes"><el-select v-model="method" style="width:210px"><el-option v-for="m in methods" :key="m" :value="m" :label="name(m)"/></el-select><el-checkbox v-model="compareAll">基线并排对比</el-checkbox><span class="spacer"/><span class="subtle" v-if="results[0]">{{results[0].elapsed_ms}} ms · {{results[0].results.length}} 条原文证据</span></div>
+      <div class="row search-modes"><el-select v-model="method" aria-label="检索方法" style="width:210px"><el-option v-for="m in methods" :key="m" :value="m" :label="name(m)"/></el-select><el-checkbox v-model="compareAll">基线并排对比</el-checkbox><span class="spacer"/><span class="subtle" v-if="results[0]">{{results[0].elapsed_ms}} ms · {{results[0].results.length}} 条原文证据</span></div>
     </section>
     <el-alert v-if="error" :title="error" type="error" show-icon style="margin:12px 0"/>
     <div v-if="!results.length&&!busy" class="discovery-empty"><el-icon><Search/></el-icon><h2>开始一次知识探索</h2><p>检索 Wiki 正文、关联节点及原始文献。将核验的证据提交为更新建议，审核后进入下一次检索。</p></div>

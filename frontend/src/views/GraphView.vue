@@ -165,7 +165,7 @@
             >归档关系</el-button
           ></template
         >
-        <template v-else-if="active"><div class="knowledge-inspector-tabs"><button :class="{active:inspectorTab==='wiki'}" @click="inspectorTab='wiki'">Wiki</button><button :class="{active:inspectorTab==='links'}" @click="inspectorTab='links'">关联</button><button :class="{active:inspectorTab==='proof'}" @click="inspectorTab='proof'">原文证据</button></div><span class="type-pill" :style="{ color: color(active.kind) }">{{ kindLabel(active.kind) }}</span>
+        <template v-else-if="active"><div class="knowledge-inspector-tabs"><button :class="{active:inspectorTab==='wiki'}" @click="inspectorTab='wiki'">Wiki</button><button :class="{active:inspectorTab==='links'}" @click="inspectorTab='links'">关联</button><button :class="{active:inspectorTab==='proof'}" @click="inspectorTab='proof'">原文证据</button></div><span class="type-pill">{{ kindLabel(active.kind) }}</span>
           <h2>{{ active.title }}</h2>
           <div v-if="active.properties?.status === 'metadata_only'" class="muted-box">
             外部文献 · 暂无全文 <a :href="active.properties.url" target="_blank" rel="noopener noreferrer">DOI ↗</a>

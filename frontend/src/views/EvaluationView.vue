@@ -9,7 +9,7 @@
         </div>
       </div>
       <div class="row">
-        <el-select v-model="runId" style="width: 220px" @change="load">
+        <el-select v-model="runId" aria-label="评测运行记录" style="width: 220px" @change="load">
           <el-option value="latest" label="最新一次运行" />
           <el-option v-for="r in runs" :key="r.id" :value="r.id" :label="`${r.id}`" />
         </el-select>

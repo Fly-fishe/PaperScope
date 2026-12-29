@@ -1927,3 +1927,37 @@ a:focus-visible {
 @media(max-width:760px){.graph-page .graph-workbench.light-graph,.graph-page .graph-workbench.filters-open{display:flex;flex-direction:column;height:auto;min-height:0}.light-graph .graph-center{min-height:500px}.light-graph .graph-stage{min-height:385px}.light-graph .graph-filter{max-height:260px;overflow:auto}.light-graph .graph-inspector{border-left:0;border-top:1px solid #e7e5de}.reader-workbench{display:flex;flex-direction:column;max-height:none;min-height:0}.reader-nav{display:none}.reader-content{overflow:visible}.reader-notes{border-left:0;border-top:1px solid #e7e6e1}.text-paper{width:calc(100% - 20px);padding:20px}.paper-page-label{flex-wrap:wrap}}
 .light-graph:fullscreen{height:100vh!important;min-height:0!important;width:100vw;border:0;border-radius:0;grid-template-columns:minmax(0,1fr) minmax(300px,32%)}
 .light-graph.filters-open:fullscreen{grid-template-columns:185px minmax(0,1fr) minmax(280px,28%)}
+
+/* Accessibility contrast baseline (WCAG AA on light theme) */
+:root {
+  --muted: #526676;
+  --el-color-success: #2e7d32;
+  --el-color-warning: #8a5a00;
+  --el-color-danger: #b02a2a;
+  --el-color-info: #4b5b6b;
+  --el-text-color-secondary: #5f6c7b;
+  --el-text-color-placeholder: #637484;
+}
+.nav-caption { color: #5c717c; }
+.command-trigger { color: #4f6775; }
+.tab-close { color: #5f6f78; }
+.mini-label, .paper-page-label, .legend-num, .legend-toggle, .neighbor-row small,
+.knowledge-inspector-tabs button, .wiki-preview-caption, .reader-page .view-heading p,
+.reader-breadcrumb, .reader-meta, .pdf-caption, .command-list button small { color: #5c6f7a; }
+.brand small, .sidebar-bottom small { color: #5c6f7a; }
+.icon-action { color: #526a76; }
+.eyebrow { color: #2f6d80; }
+.filter-label, .work-tabs button, .wiki-topbar > button, .wiki-kicker, .wiki-meta { color: #526a76; }
+.wiki-markdown a { color: #226d80; }
+.graph-wiki-markdown a { color: #2f737b; }
+.wiki-group-title small { color: #526a76; }
+.discovery-empty { color: #526a76; }
+.light-graph .dark-status, .light-graph .dark-status .filter-toggle { color: #526a76; }
+.light-graph .graph-mode-switch button { color: #4f6873; }
+.light-graph .graph-mode-switch button.active { background: #3f7c7b; }
+.light-graph .graph-gesture { color: #5c6f7a; }
+.light-graph .graph-inspector .inspector-actions button.primary-action { background: #3f7c7b; }
+.node-popover .node-popover-type { color: #526a76 !important; }
+.network-minimap span { color: #526a76 !important; }
+.discovery-empty p { color: #526a76 !important; }
+.wiki-source p { color: #526a76; }
