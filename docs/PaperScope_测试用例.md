@@ -15,6 +15,7 @@
 |---|---:|---|---|
 | API 功能用例（AUTH/PROJ/DOC/SRCH/ANS/CMP/REV/KG/WIKI/READ/JOB/SYS） | 158 | 158 通过 | `scripts/functional_check.py` 对运行中的服务执行，本轮两次运行均全部通过 |
 | 后端单元/接口测试（pytest） | 32 | 32 通过 | `backend/tests`（含本轮新增 2 个回归用例） |
+| 创新点功能验证（INNO） | 31 | 31 通过 | `scripts/innovation_check.py`，覆盖 P1 证据身份/条件覆盖/融合检索、P2 条件感知比较、P3 版本感知 Wiki 维护；另有 1 项覆盖变化观测 |
 | 演示流程冒烟（smoke_demo） | 1 套 | 通过 | 14/14 篇文献、219 页；7 道问答（含 1 道正确拒答）、1 次比较、1 次综述与趋势 |
 | 前端构建检查 | 1 | 通过 | `vue-tsc --noEmit && vite build` |
 | 浏览器 UI 手工用例（UI） | 20 | 待人工执行 | 本轮环境未安装 Playwright（Python 3.14 无可用 wheel），仓库自带 `tests/e2e/*` 可在旧版 Python 环境执行 |
@@ -283,3 +284,67 @@ cd ~/Downloads/PaperScope
 | UI-18 | 阅读器 | 打开 PDF：翻页、缩放、缩略图；选中文本创建笔记；编辑/删除笔记；切换原排版/文本模式 | PDF 正常渲染；笔记带证据定位；刷新后进度与笔记保留 | 待人工执行 |
 | UI-19 | 洞察页/研究页 | 查看年度分布、主题覆盖、证据矩阵与文献对照 | 数据与文献元数据一致；空数据有占位提示 | 待人工执行 |
 | UI-20 | 权限与窄屏 | outsider 登录看不到项目；viewer 登录隐藏写操作；390px 宽度浏览各页面 | 权限界面正确；窄屏无横向溢出、主要操作可达 | 待人工执行 |
+
+## 14. 创新点功能验证（INNO）
+
+对应 `docs/PaperScope_3.0_核心算法研究与对比实验方案.md` 的三个算法方向：P1 证据身份与实验条件覆盖驱动的融合检索、P2 条件约束下的跨论文结论比较、P3 可溯源的版本感知增量 Wiki 维护。数据为 4 篇 Markdown + 演示 PDF（dpr.pdf）的临时测试项目，命令：
+
+```sh
+.venv/bin/python scripts/innovation_check.py --base http://127.0.0.1:8011
+```
+
+### P1 证据身份与条件覆盖融合检索
+
+| 编号 | 用例 | 操作/检查点 | 预期结果 | 结果 |
+|---|---|---|---|---|
+| INNO-01 | 证据身份稳定 | 同一 query 连续两次 evidence 检索，比较 evidence_id 集合 | 两次结果 evidence_id 完全一致 | 通过 |
+| INNO-02 | 证据身份绑定原文 | 检查 evidence_id 六段结构：`doc_id:doc_sha256:page:char_start:char_end:text_sha256` | 格式完整，且 document_sha256 与响应字段一致 | 通过 |
+| INNO-03 | 结果内身份唯一 | 检查返回 results 的 evidence_id | 无重复 | 通过 |
+| INNO-04 | 同源归并统计一致 | 比对 duplicate_ratio 与 `1 - pool_size / candidate_count_before_budget` | 偏差 < 0.001 | 通过 |
+| INNO-05 | 同页不同跨度独立身份 | 在 dpr.pdf 的 fixed 分块结果中找同一 (doc,page) 多块 | 跨度不同则 evidence_id 不同，不做合并 | 通过 |
+| INNO-06 | 条件槽位抽取 | query 含 zero-shot / recall，检查 `evidence_trace.requirements` | 生成 `condition:zero-shot`、`condition:recall` 槽位，kind=condition，weight=1.25 | 通过 |
+| INNO-07 | 问题主题槽位 | 检查 requirements 中 question 槽位 | kind=topic，weight=1.0 | 通过 |
+| INNO-08 | 条件匹配可回查原文 | 条件分 > 0 的结果对照其正文 | 正文确实包含对应条件短语 | 通过 |
+| INNO-09 | 无 LLM 查询规范化回退 | 中文问题 + query_mode=auto | query_normalization.mode=rules、fallback=true，effective_query=original_query | 通过 |
+| INNO-10 | token 预算约束 | 检查 token_budget、estimated_tokens 与各结果之和 | budget=550×k，估计 token ≤ budget，求和一致 | 通过 |
+| INNO-11 | 覆盖追踪一致性 | 用返回结果 requirement_scores 重算 final_coverage | 与 evidence_trace.final_coverage 完全一致 | 通过 |
+| INNO-12 | 集合选择覆盖多篇文献 | k=10 结果的 document_id 集合 | ≥ 2 篇文献 | 通过 |
+| INNO-13 | 图扩展范围受约束 | 检查 graph_scope.exploratory、document_ids、edges | exploratory=true；document_ids 均为项目文献；扩展时 edges 非空 | 通过 |
+| INNO-14 | 图扩展记录路径与分数 | 检查 document_paths、graph_path、graph_score | 扩展文档有非空路径，结果携带图分数 | 通过 |
+| INNO-15 | Wiki 作为检索种子 | 审核通过的证据提案建立 Wiki 后检索其唯一标记 | wiki_results 命中该页面 | 通过 |
+| INNO-16 | Wiki 节点进入图扩展种子 | 同上检索的 graph_scope.seed_ids | 包含该 Wiki 的 node_id | 通过 |
+| INNO-17 | 锚点证据提升为原文候选 | 检查结果 linked_anchor_id / graph_score | 锚点关联的原文块进入候选（linked_anchor_id 或 graph_score > 0） | 通过 |
+
+说明：INNO-11 另有观测项——该 query 下覆盖选择前后总覆盖均为 2.8571（初始 top-k 已覆盖全部需求槽位，无提升空间），故不作为通过判据。
+
+### P2 条件约束下的跨论文结论比较
+
+| 编号 | 用例 | 操作/检查点 | 预期结果 | 结果 |
+|---|---|---|---|---|
+| INNO-18 | 条件相同且立场相同 | POST /claims/compare，两侧条件一致、polarity=support | applicability=comparable，relation=consistent | 通过 |
+| INNO-19 | 条件相同但立场相反 | 两侧条件一致、support vs refute | applicability=comparable，relation=conflict | 通过 |
+| INNO-20 | 条件不同不判冲突 | dataset 不同 + 立场相反 | applicability=different，relation=unknown | 通过 |
+| INNO-21 | 指标别名归一 | metric="Mean Reciprocal Rank" vs "MRR" | 该字段 status=same | 通过 |
+| INNO-22 | 未知条件不建立可比性 | split="unknown" | normalized 为空串，status=unknown，applicability=unknown，relation=unknown | 通过 |
+| INNO-26 | 缺少立场不推断关系 | 两侧均无 polarity | applicability=comparable，relation=unknown | 通过 |
+
+### P3 可溯源的版本感知增量 Wiki 维护
+
+| 编号 | 用例 | 操作/检查点 | 预期结果 | 结果 |
+|---|---|---|---|---|
+| INNO-23 | 接受提案记录依赖 | 接受证据提案 | 200，Wiki 修订递增（≥2） | 通过 |
+| INNO-24 | 依赖项带锚点且 valid | GET /wiki/pages/{id} 的 evidence_dependencies | 非空，status=valid，含 anchor_id | 通过 |
+| INNO-25 | 带锚点关系进入图谱 | GET /graph 中查找 anchor_id 对应边 | 存在该关系 | 通过 |
+| INNO-27 | 删除源文献后依赖失效 | 删除锚点所在文献 → 查 Wiki 页面 | 依赖 status=stale；Wiki 正文与修订保留 | 通过 |
+| INNO-28 | 修订历史保留 | GET /wiki/pages/{id}/revisions | 修订数 ≥ 2 且未丢失 | 通过 |
+| INNO-29 | 失效内容退出 Wiki 检索 | 用提案标记词做 wiki 检索 | 不再命中该页面 | 通过 |
+| INNO-30 | 失效锚点关系退出图谱 | GET /graph 查找原锚点边 | 不再返回该边 | 通过 |
+| INNO-31 | 失效后仍可编辑 | 以当前 revision 手工 PATCH Wiki | 200，revision 增加 | 通过 |
+
+### 本轮未覆盖的创新点相关项
+
+| 项目 | 原因 |
+|---|---|
+| 强语义基线（BGE-small 稠密向量 + BGE-reranker，semantic / evidence_semantic） | 本地未安装 `onnxruntime`/`tokenizers` 与模型权重，接口正确返回 409 semantic_unavailable（SRCH-07/08） |
+| LLM 查询规范化与条件抽取（DeepSeek） | 未配置 LLM_BASE_URL/LLM_MODEL，已验证规则回退（INNO-09）与模型缺失提示（JOB-01、ANS-18、WIKI 相关） |
+| 消融方法对比（no_wiki/no_graph/no_coverage/no_identity 等） | 属 `experiments/v3_pilot.py` 开发集评测，需要 39 篇扩展语料与语义模型，不在功能测试范围 |
