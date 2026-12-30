@@ -45,6 +45,7 @@ import {ElMessage} from 'element-plus'
 import SourceViewer,{type SourceTarget} from '../components/SourceViewer.vue'
 import {api,errorText} from '../api'
 import {t} from '../i18n'
+import {localizeGeneratedContent} from '../content-i18n'
 import {METHOD,QTYPE,SECTION} from '../labels'
 const props=defineProps<{project:any}>(),router=useRouter(),route=useRoute(),base=computed(()=>'/projects/'+props.project.id)
 const canEdit=computed(()=>props.project.my_role!=='viewer'),baselines=['dynamic','fixed','dense','bm25'],semanticReady=ref(false),methods=computed(()=>['evidence',...(semanticReady.value?['evidence_semantic','semantic']:[]),'wiki',...baselines])
@@ -54,7 +55,7 @@ const modelReady=ref(false)
 api.get(base.value+'/knowledge/status').then((s:any)=>{modelReady.value=!!s.model;semanticReady.value=!!s.semantic}).catch(()=>{})
 async function extractKnowledge(hit:any){try{await api.post(base.value+'/knowledge/ingest',{document_ids:[hit.document_id]});ElMessage.success(t('已提交知识抽取任务，请在图谱研究助手审核','Knowledge extraction task submitted. Review it in the Graph Research Assistant.'));router.push({path:base.value+'/research',query:{tab:'knowledge'}})}catch(e){ElMessage.error(errorText(e))}}
 const pending=ref<any[]>([]),pages=ref<any[]>([]),proposalOpen=ref(false),chosenHit=ref<any>(),targetPage=ref<number|null>(null),note=ref('')
-const cleanSnippet=(s:string)=>s.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,'$2').replace(/^#+\s*/gm,'').replace(/\n+/g,' ').trim()
+const cleanSnippet=(s:string)=>localizeGeneratedContent(s).replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,'$2').replace(/^#+\s*/gm,'').replace(/\n+/g,' ').trim()
 const name=(m:string)=>m==='evidence_semantic'?t('语义证据融合（实验）','Semantic evidence fusion (experimental)'):m==='semantic'?t('BGE + 语义重排','BGE + semantic rerank'):m==='evidence'?t('证据覆盖融合（实验）','Evidence coverage fusion (experimental)'):m==='wiki'?t('原 Wiki 图谱融合','Original Wiki graph fusion'):METHOD[m]||m
 const kind=(k:string)=>({paper:t('论文','Paper'),topic:t('主题','Topic'),method:t('方法','Method'),dataset:t('数据集','Dataset'),claim:t('主张','Claim'),metric:t('指标','Metric'),note:t('笔记','Note')} as Record<string,string>)[k]||k
 async function search(){if(query.value.trim().length<2)return;busy.value=true;error.value='';try{const chosen=compareAll.value?methods.value:[method.value];results.value=await Promise.all(chosen.map(m=>api.post(base.value+'/search',{query:query.value,method:m,k:10})));if(wikiMode.value)await loadProposals()}catch(e){error.value=errorText(e)}finally{busy.value=false}}
