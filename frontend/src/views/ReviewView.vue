@@ -87,7 +87,7 @@
         </div>
         <div class="review-editor-grid">
           <div><div class="row" style="margin:12px 0"><span class="type-pill">{{ t('修订 {n}', 'Revision {n}', { n: result.revision || 1 }) }}</span><span class="subtle">{{ t('已引用 {n} 处原文；编辑后请核对引用。', '{n} source passages cited; verify citations after editing.', { n: result.sources?.length || 0 }) }}</span></div>
-          <el-input v-if="mode === 'edit'" v-model="draft" type="textarea" :autosize="{ minRows: 18 }" />
+          <el-input v-if="mode === 'edit'" v-model="editableDraft" type="textarea" :autosize="{ minRows: 18 }" />
           <MarkdownView v-else :source="localizeGeneratedContent(draft)" /></div>
           <aside class="review-sources"><div class="filter-heading"><b>{{ t('综述证据库', 'Review evidence library') }}</b><span class="mini-label">{{result.sources?.length||0}}</span></div><div v-for="source in result.sources||[]" :key="source.marker" class="research-evidence"><b>[{{source.marker}}] {{source.title}}</b><p>{{source.excerpt}}</p><div class="row"><router-link class="text-action" :to="base+'/reader/'+source.document_id+'?page='+source.page+'&text='+encodeURIComponent(source.excerpt)">{{ t('第 {page} 页', 'page {page}', { page: source.page }) }} ↗</router-link><el-button v-if="canRun&&mode==='edit'" size="small" text @click="insertSource(source)">{{ t('插入引用', 'Insert citation') }}</el-button></div></div></aside>
         </div>
@@ -104,7 +104,7 @@ import EChart from '../components/EChart.vue'
 import MarkdownView from '../components/MarkdownView.vue'
 import { api, download, errorText } from '../api'
 import { TREND, fmt } from '../labels'
-import { t } from '../i18n'
+import { i18n, t } from '../i18n'
 import { localizeGeneratedContent } from '../content-i18n'
 
 const props = defineProps<{ project: any }>()
@@ -116,6 +116,10 @@ const error = ref('')
 const result = ref<any>(null)
 const runs = ref<any[]>([])
 const draft = ref('')
+const editableDraft = computed({
+  get: () => (i18n.locale === 'en' ? localizeGeneratedContent(draft.value) : draft.value),
+  set: (value: string) => { draft.value = value },
+})
 const mode = ref<'preview' | 'edit'>('preview')
 const versionsOpen=ref(false),versions=ref<any[]>([])
 const years = computed(() => Object.keys(result.value?.corpus_by_year || {}).map(Number))
@@ -172,7 +176,7 @@ async function showVersions(){try{versions.value=await api.get(base.value+'/revi
 async function restoreVersion(v:any){draft.value=v.draft;await saveDraft();versionsOpen.value=false}
 async function exportBib(){try{download('review-'+result.value.id+'.bib',await api.get(base.value+'/reviews/'+result.value.id+'/bibtex'),'text/plain;charset=utf-8')}catch(e){ElMessage.error(errorText(e))}}
 function insertSource(s:any){draft.value+='\n\n- '+s.excerpt+' ['+s.marker+']'}
-function exportDraft() { download(`review-${result.value.id}.md`, draft.value) }
+function exportDraft() { download(`review-${result.value.id}.md`, editableDraft.value) }
 
 onMounted(async () => {
   try {
